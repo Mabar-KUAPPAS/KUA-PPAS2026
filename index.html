@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>MABAR KUA PPAS — Aplikasi Reviu KUA PPAS</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+/* ── RESET & TOKENS ──────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg-deep:      #060a12;
+  --bg-surface:   #0c1220;
+  --bg-card:      #111928;
+  --bg-elevated:  #1a2540;
+  --bg-input:     #1e2d4a;
+  --border-s:     rgba(255,255,255,0.06);
+  --border-m:     rgba(255,255,255,0.11);
+  --border-b:     rgba(255,255,255,0.18);
+  --text-1:       #edf2ff;
+  --text-2:       #8fa3c8;
+  --text-3:       #4e6080;
+  --blue:         #3b7ef8;
+  --blue-soft:    rgba(59,126,248,0.14);
+  --blue-glow:    rgba(59,126,248,0.35);
+  --cyan:         #22d3ee;
+  --green:        #10b981;
+  --green-soft:   rgba(16,185,129,0.14);
+  --gold:         #f59e0b;
+  --gold-soft:    rgba(245,158,11,0.14);
+  --red:          #f43f5e;
+  --red-soft:     rgba(244,63,94,0.14);
+  --sidebar-w:    260px;
+  --topbar-h:     60px;
+  --r-sm:         10px;
+  --r-md:         14px;
+  --r-lg:         20px;
+  --r-xl:         28px;
+  --shadow-card:  0 4px 24px rgba(0,0,0,0.5);
+  --shadow-glow:  0 0 24px rgba(59,126,248,0.2);
+  --font:         'Inter', 'Plus Jakarta Sans', sans-serif;
+  --transition:   0.2s cubic-bezier(.4,0,.2,1);
+}
+
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg-deep); color: var(--text-1); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+
+/* ── SCROLLBAR ────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-m); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-b); }
+
+/* ── LOGIN OVERLAY ────────────────────────────────────── */
+#login-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: radial-gradient(ellipse at 40% 30%, rgba(59,126,248,0.12) 0%, var(--bg-deep) 65%);
+  display: flex; align-items: center; justify-content: center;
+}
+.login-wrap { width: 420px; max-width: 94vw; }
+.login-logo {
+  display: flex; align-items: center; gap: 14px; justify-content: center; margin-bottom: 32px;
+}
+.login-logo-icon {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  border-radius: 16px; display: flex; align-items: center; justify-content: center;
+  font-size: 26px; box-shadow: 0 0 32px rgba(59,126,248,0.4);
+}
+.login-logo h1 { font-size: 22px; font-weight: 800; line-height: 1.1; }
+.login-logo h1 span { color: var(--cyan); }
+.login-logo p { font-size: 11px; color: var(--text-3); margin-top: 3px; letter-spacing: .04em; text-transform: uppercase; }
+.login-card {
+  background: var(--bg-card); border: 1px solid var(--border-m);
+  border-radius: var(--r-xl); padding: 36px;
+  box-shadow: var(--shadow-card), 0 0 60px rgba(59,126,248,0.08);
+}
+.login-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.login-card .sub { font-size: 13px; color: var(--text-2); margin-bottom: 28px; }
+.field-group { margin-bottom: 14px; }
+.field-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; letter-spacing: .05em; text-transform: uppercase; }
+.field-group input {
+  width: 100%; background: var(--bg-input); border: 1px solid var(--border-m);
+  border-radius: var(--r-md); padding: 12px 16px; color: var(--text-1);
+  font-size: 14px; outline: none; transition: var(--transition);
+}
+.field-group input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.login-hint { font-size: 12px; color: var(--text-3); text-align: center; margin-top: 16px; }
+.login-hint strong { color: var(--text-2); }
+
+/* ── APP SHELL ────────────────────────────────────────── */
+#app-container { display: none; height: 100vh; width: 100%; position: relative; }
+
+/* ── SIDEBAR ─────────────────────────────────────────── */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+  width: var(--sidebar-w);
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-s);
+  display: flex; flex-direction: column;
+  transition: transform var(--transition), width var(--transition);
+}
+.sidebar-header {
+  padding: 20px 18px; border-bottom: 1px solid var(--border-s);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+  width: 40px; height: 40px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  border-radius: 13px; display: flex; align-items: center;
+  justify-content: center; font-size: 20px;
+  box-shadow: 0 0 18px rgba(59,126,248,0.3);
+}
+.logo-text h1 { font-size: 16px; font-weight: 800; }
+.logo-text h1 span { color: var(--cyan); }
+.logo-text p { font-size: 10px; color: var(--text-3); margin-top: 1px; letter-spacing: .04em; }
+.sidebar-close-btn {
+  display: none; background: var(--bg-elevated); border: none;
+  color: var(--text-2); width: 32px; height: 32px; border-radius: var(--r-sm);
+  cursor: pointer; font-size: 18px; align-items: center; justify-content: center;
+}
+
+.nav { flex: 1; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+.nav-section-label { font-size: 10px; font-weight: 700; color: var(--text-3); letter-spacing: .1em; text-transform: uppercase; padding: 12px 10px 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: var(--r-md);
+  color: var(--text-2); font-size: 13.5px; font-weight: 500;
+  cursor: pointer; transition: var(--transition); border: 1px solid transparent;
+  user-select: none;
+}
+.nav-item i { font-size: 20px; width: 22px; flex-shrink: 0; }
+.nav-item:hover { background: var(--blue-soft); color: var(--blue); }
+.nav-item.active { background: var(--blue-soft); color: var(--blue); border-color: rgba(59,126,248,0.25); }
+.nav-item .nav-badge {
+  margin-left: auto; font-size: 11px; font-weight: 700;
+  background: var(--blue); color: white; padding: 1px 7px; border-radius: 20px;
+}
+
+.sidebar-footer {
+  padding: 16px 18px; border-top: 1px solid var(--border-s);
+  font-size: 11px; color: var(--text-3);
+}
+.sidebar-footer .version { display: flex; align-items: center; gap: 8px; }
+.sidebar-footer .version-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; }
+
+/* ── SIDEBAR OVERLAY (mobile) ────────────────────────── */
+#sidebar-overlay {
+  display: none; position: fixed; inset: 0; z-index: 99;
+  background: rgba(6,10,18,0.7); backdrop-filter: blur(4px);
+}
+
+/* ── MAIN AREA ────────────────────────────────────────── */
+.main-wrap {
+  margin-left: var(--sidebar-w);
+  height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  transition: margin-left var(--transition);
+}
+
+/* ── TOPBAR ────────────────────────────────────────────── */
+.topbar {
+  height: var(--topbar-h); flex-shrink: 0;
+  background: var(--bg-surface); border-bottom: 1px solid var(--border-s);
+  display: flex; align-items: center; gap: 14px; padding: 0 24px;
+}
+.topbar-menu-btn {
+  display: none; background: none; border: none;
+  color: var(--text-2); font-size: 22px; cursor: pointer;
+  width: 38px; height: 38px; border-radius: var(--r-sm);
+  align-items: center; justify-content: center; transition: var(--transition);
+}
+.topbar-menu-btn:hover { background: var(--bg-elevated); color: var(--text-1); }
+.topbar-title { font-size: 15px; font-weight: 700; flex: 1; }
+.topbar-title span { color: var(--text-3); font-weight: 400; font-size: 13px; margin-left: 8px; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+/* ── SCROLLABLE CONTENT ────────────────────────────────── */
+.main-content { flex: 1; overflow-y: auto; padding: 24px 28px; }
+
+/* ── VIEWS ─────────────────────────────────────────────── */
+.view { display: none; animation: fadeUp .25s ease; }
+.view.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── BUTTONS ────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 13px; font-weight: 600; border-radius: 40px;
+  padding: 9px 20px; cursor: pointer; border: none;
+  transition: var(--transition); white-space: nowrap;
+  font-family: var(--font); line-height: 1;
+}
+.btn i { font-size: 16px; }
+.btn-primary { background: var(--blue); color: white; }
+.btn-primary:hover { background: #2d6ef7; box-shadow: 0 4px 16px var(--blue-glow); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-outline {
+  background: transparent; color: var(--text-2);
+  border: 1px solid var(--border-m);
+}
+.btn-outline:hover { background: var(--bg-elevated); color: var(--text-1); border-color: var(--border-b); }
+.btn-ghost { background: transparent; color: var(--text-2); border: none; padding: 8px 14px; }
+.btn-ghost:hover { background: var(--bg-elevated); color: var(--text-1); border-radius: var(--r-sm); }
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+.btn-xs { padding: 4px 10px; font-size: 11px; border-radius: 8px; }
+.btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid rgba(244,63,94,0.25); border-radius: var(--r-sm); }
+.btn-danger:hover { background: rgba(244,63,94,0.25); }
+.btn-success { background: var(--green-soft); color: var(--green); border: 1px solid rgba(16,185,129,0.25); border-radius: var(--r-sm); }
+.btn-success:hover { background: rgba(16,185,129,0.25); }
+.btn-upload { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(59,126,248,0.25); border-radius: var(--r-sm); }
+.btn-upload:hover { background: rgba(59,126,248,0.25); }
+.btn-full { width: 100%; justify-content: center; border-radius: var(--r-md); }
+
+/* ── CARDS & SECTIONS ───────────────────────────────────── */
+.card {
+  background: var(--bg-card); border: 1px solid var(--border-s);
+  border-radius: var(--r-lg); padding: 22px 24px; margin-bottom: 20px;
+}
+.card-title {
+  font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 10px;
+  margin-bottom: 18px; color: var(--text-1);
+}
+.card-title i { font-size: 20px; color: var(--blue); }
+.card-title .card-sub { font-size: 12px; color: var(--text-3); font-weight: 400; margin-left: auto; }
+
+/* ── STATS GRID ─────────────────────────────────────────── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px; margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border-s);
+  border-radius: var(--r-lg); padding: 20px;
+  display: flex; flex-direction: column; gap: 12px;
+  transition: var(--transition);
+}
+.stat-card:hover { border-color: var(--border-m); transform: translateY(-2px); box-shadow: var(--shadow-card); }
+.stat-icon {
+  width: 44px; height: 44px;
+  background: var(--blue-soft); color: var(--blue);
+  border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.stat-icon.green { background: var(--green-soft); color: var(--green); }
+.stat-icon.gold { background: var(--gold-soft); color: var(--gold); }
+.stat-icon.red { background: var(--red-soft); color: var(--red); }
+.stat-value { font-size: 30px; font-weight: 800; line-height: 1; }
+.stat-label { font-size: 12px; color: var(--text-3); }
+
+/* ── PROGRESS ────────────────────────────────────────────── */
+.progress-bar { background: var(--bg-elevated); border-radius: 40px; height: 8px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--cyan)); transition: width .5s ease; border-radius: 40px; }
+.progress-info { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); margin-top: 8px; }
+
+/* ── YEAR CHIPS ──────────────────────────────────────────── */
+.year-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.year-chip {
+  padding: 6px 16px; background: var(--bg-elevated);
+  border: 1px solid var(--border-s); border-radius: 30px;
+  font-size: 13px; font-weight: 500; cursor: pointer; transition: var(--transition);
+  color: var(--text-2);
+}
+.year-chip:hover { border-color: var(--border-m); color: var(--text-1); }
+.year-chip.active { background: var(--blue); color: white; border-color: var(--blue); box-shadow: 0 0 12px var(--blue-glow); }
+
+/* ── BADGES ──────────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 12px; border-radius: 40px; font-size: 11px; font-weight: 700; letter-spacing: .04em;
+}
+.badge i { font-size: 13px; }
+.badge-success { background: var(--green-soft); color: var(--green); }
+.badge-warning { background: var(--gold-soft); color: var(--gold); }
+.badge-danger { background: var(--red-soft); color: var(--red); }
+.badge-blue { background: var(--blue-soft); color: var(--blue); }
+
+/* ── STATUS READY ────────────────────────────────────────── */
+.readiness-band {
+  background: var(--bg-elevated); border-radius: var(--r-md); padding: 16px 20px;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+}
+.readiness-pct { font-size: 28px; font-weight: 800; color: var(--blue); }
+.readiness-label { font-size: 13px; color: var(--text-2); }
+
+/* ── DOC GRID ────────────────────────────────────────────── */
+.doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.doc-card {
+  background: var(--bg-elevated); border: 1px solid var(--border-s);
+  border-radius: var(--r-md); padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; transition: var(--transition); flex-wrap: wrap;
+}
+.doc-card:hover { border-color: var(--border-m); }
+.doc-info { flex: 1; min-width: 0; }
+.doc-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-meta { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+.doc-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ── CHECKLIST ───────────────────────────────────────────── */
+.checklist-item {
+  display: flex; align-items: flex-start; gap: 14px; flex-wrap: wrap;
+  padding: 14px 0; border-bottom: 1px solid var(--border-s);
+}
+.checklist-item:last-child { border-bottom: none; }
+.checklist-name {
+  font-weight: 600; font-size: 13.5px; min-width: 160px; flex: 1;
+  padding-top: 3px;
+}
+.checklist-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.status-btns { display: flex; gap: 4px; }
+.status-btn {
+  padding: 5px 12px; border-radius: 30px; font-size: 12px; font-weight: 600;
+  cursor: pointer; background: var(--bg-deep); border: 1px solid var(--border-s);
+  color: var(--text-3); transition: var(--transition); font-family: var(--font);
+}
+.status-btn:hover { border-color: var(--border-m); color: var(--text-2); }
+.status-btn.s-lengkap { background: var(--green-soft); color: var(--green); border-color: rgba(16,185,129,0.3); }
+.status-btn.s-belum   { background: var(--gold-soft);  color: var(--gold);  border-color: rgba(245,158,11,0.3); }
+.status-btn.s-tidak   { background: var(--red-soft);   color: var(--red);   border-color: rgba(244,63,94,0.3); }
+.file-actions { display: flex; gap: 6px; }
+
+/* ── ALUR / TIMELINE ─────────────────────────────────────── */
+.flow-step {
+  background: var(--bg-elevated); border-radius: var(--r-md);
+  padding: 16px 20px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.flow-step-num {
+  width: 32px; height: 32px; flex-shrink: 0;
+  background: var(--blue-soft); color: var(--blue);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+}
+.flow-step-name { font-weight: 600; min-width: 160px; flex: 1; }
+.flow-dates { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.flow-date-label { font-size: 12px; color: var(--text-3); }
+.flow-date-input {
+  background: var(--bg-card); border: 1px solid var(--border-m);
+  padding: 7px 12px; border-radius: var(--r-sm); color: var(--text-1);
+  font-size: 12px; font-family: monospace; outline: none; transition: var(--transition);
+}
+.flow-date-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+
+/* ── TABS ────────────────────────────────────────────────── */
+.tab-bar {
+  display: flex; gap: 6px; margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-s); padding-bottom: 12px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 8px 20px; border-radius: 30px; font-size: 13px; font-weight: 600;
+  cursor: pointer; background: var(--bg-elevated); border: 1px solid var(--border-s);
+  color: var(--text-2); transition: var(--transition); font-family: var(--font);
+}
+.tab-btn:hover { color: var(--text-1); border-color: var(--border-m); }
+.tab-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── FORM ELEMENTS ───────────────────────────────────────── */
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; letter-spacing: .04em; text-transform: uppercase; }
+.form-input, .form-select {
+  width: 100%; background: var(--bg-input); border: 1px solid var(--border-m);
+  border-radius: var(--r-md); padding: 11px 14px; color: var(--text-1);
+  font-size: 13px; outline: none; transition: var(--transition); font-family: var(--font);
+}
+.form-input:focus, .form-select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.form-select option { background: var(--bg-card); }
+.form-file {
+  width: 100%; background: var(--bg-input); border: 1px dashed var(--border-m);
+  border-radius: var(--r-md); padding: 12px 14px; color: var(--text-2);
+  font-size: 13px; cursor: pointer; transition: var(--transition);
+}
+.form-file:hover { border-color: var(--blue); color: var(--text-1); }
+
+/* ── SEARCH BOX ──────────────────────────────────────────── */
+.search-box {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg-input); border: 1px solid var(--border-m);
+  border-radius: 40px; padding: 9px 18px; margin-bottom: 18px;
+  transition: var(--transition);
+}
+.search-box:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.search-box i { color: var(--text-3); font-size: 18px; }
+.search-box input { flex: 1; background: none; border: none; color: var(--text-1); font-size: 13px; outline: none; font-family: var(--font); }
+.search-info { font-size: 11px; color: var(--text-3); margin: -10px 0 14px 18px; }
+
+/* ── INFOGRAFIS AREA ─────────────────────────────────────── */
+.infografis-empty {
+  background: var(--bg-elevated); border: 2px dashed var(--border-m);
+  border-radius: var(--r-lg); padding: 60px 40px; text-align: center;
+  color: var(--text-3);
+}
+.infografis-empty i { font-size: 52px; display: block; margin-bottom: 12px; }
+.infografis-empty p { font-size: 13px; margin-top: 6px; }
+.infografis-img { border-radius: var(--r-lg); overflow: hidden; margin-top: 14px; position: relative; }
+.infografis-img img { max-width: 100%; display: block; border-radius: var(--r-lg); }
+.infografis-img .img-overlay {
+  position: absolute; top: 12px; right: 12px;
+}
+
+/* ── EMPTY STATE ─────────────────────────────────────────── */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-3); }
+.empty-state i { font-size: 48px; display: block; margin-bottom: 12px; opacity: .5; }
+.empty-state p { font-size: 13px; }
+
+/* ── TOAST ───────────────────────────────────────────────── */
+#toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+.toast {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg-elevated); border: 1px solid var(--border-m);
+  border-radius: var(--r-md); padding: 12px 18px;
+  box-shadow: var(--shadow-card); font-size: 13px; font-weight: 500;
+  animation: slideIn .2s ease; min-width: 240px;
+}
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error { border-left: 3px solid var(--red); }
+.toast i { font-size: 18px; }
+.toast.success i { color: var(--green); }
+.toast.error i { color: var(--red); }
+@keyframes slideIn { from { opacity:0; transform:translateX(24px); } to { opacity:1; transform:translateX(0); } }
+
+/* ── DIVIDER ─────────────────────────────────────────────── */
+.divider { height: 1px; background: var(--border-s); margin: 20px 0; }
+
+/* ── REGULASI CARD ───────────────────────────────────────── */
+.regulasi-card {
+  background: var(--bg-elevated); border: 1px solid var(--border-s);
+  border-radius: var(--r-md); padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+  transition: var(--transition); flex-wrap: wrap;
+}
+.regulasi-card:hover { border-color: var(--border-m); }
+.reg-icon {
+  width: 38px; height: 38px; flex-shrink: 0;
+  background: rgba(245,158,11,0.12); color: var(--gold);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+
+/* ── OPD STYLES ──────────────────────────────────────────── */
+.opd-selector {
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 18px;
+}
+.opd-selector label { font-size: 12px; font-weight: 600; color: var(--text-2); letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
+.opd-selector select {
+  flex: 1; min-width: 200px; background: var(--bg-input); border: 1px solid var(--border-m);
+  border-radius: var(--r-md); padding: 9px 14px; color: var(--text-1);
+  font-size: 13px; outline: none; transition: var(--transition); font-family: var(--font);
+}
+.opd-selector select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.opd-selector select option { background: var(--bg-card); }
+
+.opd-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  background: rgba(139,92,246,0.14); color: #a78bfa;
+  border: 1px solid rgba(139,92,246,0.25);
+}
+.opd-badge i { font-size: 12px; }
+
+.opd-card {
+  background: var(--bg-elevated); border: 1px solid var(--border-s);
+  border-radius: var(--r-md); padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px; margin-bottom: 8px;
+  transition: var(--transition); flex-wrap: wrap;
+}
+.opd-card:hover { border-color: var(--border-m); }
+.opd-card-icon {
+  width: 38px; height: 38px; flex-shrink: 0;
+  background: rgba(139,92,246,0.12); color: #a78bfa;
+  border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.opd-card-info { flex: 1; min-width: 0; }
+.opd-card-name { font-size: 13px; font-weight: 600; }
+.opd-card-meta { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+.opd-filter-bar {
+  display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; align-items: center;
+}
+.opd-filter-bar label { font-size: 12px; font-weight: 600; color: var(--text-2); letter-spacing:.04em; text-transform:uppercase; }
+
+/* ── OPD CEKLIST SECTION ─────────────────────────────── */
+.opd-ceklist-selector {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; align-items: center;
+}
+.opd-ceklist-selector label { font-size: 12px; font-weight: 700; color: var(--text-2); letter-spacing:.05em; text-transform:uppercase; white-space:nowrap; }
+.opd-ceklist-selector select {
+  flex: 1; min-width: 220px; background: var(--bg-input); border: 1px solid var(--border-m);
+  border-radius: var(--r-md); padding: 10px 14px; color: var(--text-1);
+  font-size: 13px; outline: none; font-family: var(--font); transition: var(--transition);
+}
+.opd-ceklist-selector select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.opd-ceklist-selector select option { background: var(--bg-card); }
+
+.opd-progress-row {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+  background: var(--bg-elevated); border-radius: var(--r-md); padding: 14px 18px;
+  flex-wrap: wrap;
+}
+.opd-progress-pct { font-size: 26px; font-weight: 800; color: var(--blue); flex-shrink: 0; }
+.opd-progress-info { flex: 1; min-width: 140px; }
+.opd-progress-label { font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
+
+/* ── MANAGE DOKUMEN PER OPD ─────────────────────────── */
+.doc-manage-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.doc-manage-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg-elevated); border: 1px solid var(--border-s);
+  border-radius: var(--r-sm); padding: 10px 14px;
+  transition: var(--transition);
+}
+.doc-manage-item:hover { border-color: var(--border-m); }
+.doc-manage-item input[type=checkbox] {
+  width: 16px; height: 16px; accent-color: var(--blue); cursor: pointer; flex-shrink: 0;
+}
+.doc-manage-item span { flex: 1; font-size: 13px; font-weight: 500; color: var(--text-1); }
+.doc-manage-item .doc-type-tag {
+  font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+  background: var(--blue-soft); color: var(--blue); letter-spacing:.04em;
+}
+
+.opd-expand-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; color: var(--blue);
+  background: var(--blue-soft); border: 1px solid rgba(59,126,248,0.25);
+  border-radius: 20px; padding: 5px 12px; cursor: pointer; margin-left: auto;
+  transition: var(--transition); white-space: nowrap;
+}
+.opd-expand-btn:hover { background: rgba(59,126,248,0.25); }
+
+.opd-doc-panel {
+  display: none; margin-top: 12px; padding: 16px; border-radius: var(--r-md);
+  background: var(--bg-deep); border: 1px solid var(--border-s);
+}
+.opd-doc-panel.open { display: block; }
+.opd-doc-panel-title { font-size: 12px; font-weight: 700; color: var(--text-2); letter-spacing:.05em; text-transform:uppercase; margin-bottom: 10px; }
+
+.add-custom-doc-row {
+  display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+}
+.add-custom-doc-row input {
+  flex: 1; min-width: 140px; background: var(--bg-input); border: 1px solid var(--border-m);
+  border-radius: var(--r-md); padding: 9px 13px; color: var(--text-1);
+  font-size: 12px; outline: none; font-family: var(--font); transition: var(--transition);
+}
+.add-custom-doc-row input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+
+/* ── FILE PREVIEW MODAL ──────────────────────────────── */
+#preview-modal {
+  position: fixed; inset: 0; z-index: 5000;
+  background: rgba(6,10,18,0.92); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+#preview-modal.hidden { display: none; }
+.preview-wrap {
+  background: var(--bg-card); border: 1px solid var(--border-m);
+  border-radius: var(--r-xl); width: 100%; max-width: 860px;
+  max-height: 90vh; display: flex; flex-direction: column;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.7);
+  overflow: hidden;
+}
+.preview-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 20px; border-bottom: 1px solid var(--border-s); flex-shrink: 0;
+}
+.preview-header .preview-icon {
+  width: 38px; height: 38px; flex-shrink: 0;
+  background: var(--blue-soft); color: var(--blue);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.preview-header .preview-title { flex: 1; min-width: 0; }
+.preview-header .preview-title h3 { font-size: 14px; font-weight: 700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.preview-header .preview-title p { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+.preview-header .preview-close {
+  background: var(--bg-elevated); border: 1px solid var(--border-s); color: var(--text-2);
+  width: 34px; height: 34px; border-radius: var(--r-sm); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  transition: var(--transition); flex-shrink: 0;
+}
+.preview-header .preview-close:hover { background: var(--red-soft); color: var(--red); border-color: rgba(244,63,94,.3); }
+.preview-body {
+  flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-deep); min-height: 200px;
+}
+.preview-body iframe { width: 100%; height: 100%; min-height: 60vh; border: none; }
+.preview-body img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: var(--r-md); }
+.preview-body .preview-no-support {
+  text-align: center; color: var(--text-3); padding: 40px;
+}
+.preview-body .preview-no-support i { font-size: 52px; display: block; margin-bottom: 14px; opacity:.5; }
+.preview-footer {
+  display: flex; align-items: center; gap: 10px; justify-content: flex-end;
+  padding: 14px 20px; border-top: 1px solid var(--border-s); flex-shrink: 0;
+}
+
+/* ── FILE SIZE BADGE ─────────────────────────────────── */
+.file-size-tag {
+  font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+  background: var(--bg-deep); border: 1px solid var(--border-s); color: var(--text-3);
+}
+.file-size-tag.warn { background: var(--gold-soft); color: var(--gold); border-color: rgba(245,158,11,0.3); }
+
+/* ── CEKLIST HEADER GLOBAL/OPD TOGGLE ───────────────── */
+.ceklist-mode-toggle {
+  display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap;
+}
+.ceklist-mode-btn {
+  padding: 7px 18px; border-radius: 30px; font-size: 12px; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--border-s); color: var(--text-2);
+  background: var(--bg-elevated); font-family: var(--font); transition: var(--transition);
+}
+.ceklist-mode-btn:hover { color: var(--text-1); border-color: var(--border-m); }
+.ceklist-mode-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
+
+/* ── MOBILE RESPONSIVE ───────────────────────────────────── */
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 680px) {
+  .sidebar {
+    transform: translateX(-100%);
+    width: 280px;
+    box-shadow: 8px 0 40px rgba(0,0,0,0.6);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-close-btn { display: flex; }
+  #sidebar-overlay.visible { display: block; }
+  .main-wrap { margin-left: 0; }
+  .topbar-menu-btn { display: flex; }
+  .main-content { padding: 16px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .stat-value { font-size: 24px; }
+  .doc-grid { grid-template-columns: 1fr; }
+  .checklist-item { flex-direction: column; gap: 10px; }
+  .checklist-name { min-width: unset; }
+  .flow-step { flex-direction: column; align-items: flex-start; }
+  .topbar { padding: 0 16px; }
+  .card { padding: 16px; }
+  .tab-bar { gap: 6px; }
+  .tab-btn { padding: 7px 14px; font-size: 12px; }
+}
+@media (max-width: 420px) {
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .stat-card { padding: 14px; }
+  .stat-icon { width: 36px; height: 36px; font-size: 18px; }
+  .stat-value { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─────────────── LOGIN OVERLAY ─────────────────── -->
+<div id="login-overlay">
+  <div class="login-wrap">
+    <div class="login-logo">
+      <div class="login-logo-icon" style="background:none;box-shadow:none;padding:0;"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAQ00lEQVR42sWYaXCdV3nH/885593uJunqSlebJcuOFxnbsbETJ4TUJJDFIUBIIoeylBaYKZRlKA1M6BQnJkObdgglhQYGmlCWZMA2NCQkJiEhkeMsTmLHS2zJu2RJ1q57dXW3dznn6Qc5SlgKpaXT5355Z9478/7Os57nT/g9duutEF/8Isz553dtWr/SXi20CiMDSzMiYYx0HGLbtcxsuewqIhNG5EIAkqRgjiIhpJASrIyWodamCPZeOeHsObT35R9v2QKxdSvM7/o+/R4+wdxNRE/E//nLHceWrLOzw5MBpEWIIoJFDEsSGAZMAQQZRJqBSIEBSAUIoSCI595FBi0ZFw/uCI78y12HVj755EZ52WU9GgD/VwDqd8NtFETbo498cMUX1lxC2Z7pg6GsiQSYAAaBiBkMYgKUhl+1Qfl6iOZRWExgFmDmeV+wZXC2EDPXvH3Jihdf6vrUZZf13MW8URH1GOC3e1L8mjdFdzckc7cEwRD1RO+5dtmnrt+c+sz+3FmjJCubHWnBkhZZwoKSDllSQEon1yEviVrl+xptubS0TFIpIy0BaZOStlDSFkK6wpI+VdQwTfHffKrmjvVrl32IqCcigmG+VXR3Q55jol8JMTNIKbDWr9Em7Oblt3wu+7drL5Ef6JcjPBlNkaPU6zzyupMRwy/FcFm1HqvTRTw0kcLp9BBsaX4jdoKAcmCwMNaE+EwGTz+m7//aN2buAE4dmv+PAIz5zRyUQHPre99Zt+HCS70rmxZGN3ltQbI3N2oCKgtHKpjXhYvOgRkwIDSqZRtUSEJ5VZTLDrzsNBQE6NyPmc7BMgQBldBwXCaxNN5Ik8eUf/KY/I/9+4KHd/XMvlQMykPAeAlzyQPceN3qL11xtXMV3KA9lQ0aqKaK0XIe+aCsbSmkgADPJR2IGBFrRBpgI2GxDWUcJG0CrLmTCwBGC5SiEAECRAghlYaSBAEBZgIRoFkjjKDTnicbrQYEUy5mRsysCdzczkeje3/+yP6tCgBWLtfXLLpwes0zY6cxKV0TzTArgnCVkswMPuf2QEfQvoWUSiKj6pCiFDJJgdaGHAr5OMKyBJMFKQgkNLSIUNIGVRNiqFDBVDCDMpdhOSEkFARLuBbLQlDhnD9glCeE6FTxC1LtyQMvmUXnqpjgB/lJVbncpNFlymanYtIQFAdYgKBhRIRiyUKT1YiVTXWwgzqQloi5IYKQ4IoihvNJFMsK0hAESwgL0Aigqwp1mQpWrWD0n8miaJVwYGwSJZmHY0dgFpAkSBFJIkYlCnS+WAWzlZsHLM6WRVFsELH0x7nF7EC+/B1MBr9ESCUIcqAKGb68tQHxqJaCggUnGcKNz6IaGUxziN4jEXxxGkWfUJiCSdZYlFIRJVUcqWQcwpYolRxMT3pwHIVNHXH0TWVwojoAVv65zOS5vAZBSSGYpTkHyDC+XwiiCiYUUKEbkUxch47ocVT03egf6sPGtmaqdwMMjihksyXkwwr2juQwHhQQyCpIaEjJKFSS6HulHuuvGacCl2EiAYpsuAWXM+NpWtFiI6q4GB62sabNxuRRibPxVxC3XitAPtf8DChx7pFgue4YQcICiBFiykiM21fDlw/ioqYNaG0dwkzFQ21C4+m+WTwxehojYgwiXkbMBRxpwXMAJ4qjqXIeWbMexzwJT0l48RCmpkDD7kn8ZPcQxk45SCQVqlzFm5ZUEC+lYYT+teYcQQgS5wAZJG3HdgUMwADBloyoPMNiYqvJpg+a5gV5LGzfj1eOtHDVknDieVhkQGxBRwLKiTAzlNJHd3YFI/223rttAYKSBCkDHQmQlvCEhZplk3hhehATYwUsW3YSA7NFZNjBzEAMQvFcdQPQJQNT5dcmCWuuBWuIc63KkEBxtoiRsXj4w+dvN0NDGX6h//qouPwr1Nz+PTTyZ2DpRoThLIRTRnna5ld2LC1J3WiaOjMojtWV997XymwEhDQAGNoAtkNIv/E4DqEPL+6pxZ5jAZ8tvCHC7Ioo9MEkGGABjgiRJpoHLOSDol+M5oazozB57Bk/Or6juCzaZXmOlg+9/FlzNPqmZK8RY2YVdOpO1MefQrP791Cza/nQjlWBMgvtdHONqktlyi0d2WpuoKNw4IHmUNmvzRJjAAQWVF2AB06NQE2/LcqojUG12jQ1cDitlQI0z4350ITR/GVBkBmMtIEUoGIx0CsKX2E7/6Lrs0uT7nSUXvURy9EGrBmKgIoxKLuLkJKfR999o5EpnuWFnc1obG0x1UoJhaLnNXXW0+Qhiw+4YbT2+nHlF2lubhEDkUBmURXDuaM4PbTLLtPZhhRSxNIHwSVjLCCk6fkcdFxoxyWQBSoce7Iazx+Qzc0LrLoa6JZlF8KWDKMZIAKDIIWAZxvsuf+LenT4sMpmG0RNTS0AkJAy3pjJ2qlYLdK1vhx/tpaPPFEXwTbgV+8rxDC+jUzXAaum3hcr6OaZxfE/mw0mOyMiDcexQFJW5/tgyRf1ytao+DAXeD9ypYjLXC6PY+5VcFpWqcg3ICFfDRRIGPQ+cn9UHjpiulZfJLKZRkmK7EQ8BceTnM+X2BYFdUHtkFx6uZYVSnHvDKNakwMHcg6QCZZjUCOXVxvbE9HJ3D4rOLyYk13D5KQZ0ovC+RCT0YGQDipjFVMf7lOyVqBvQHO46B1wHRD7DBDAzFCWwGR/H8vxvWL5kk4VgUGoSAGH62slWZai4f4xLp16WtYvY0QcQ9oxFD/UziPtQHrBDJlQADCQpDATHVcHDh+sETU5K25qqdFWERtGGMKdBwxKYbVaFLCjUX7x4KzO1jYI5fhc4jTFCQjnby8EHQE1bV1U2zFBy9xdcJN1qFICgW/RLx7RJl/2kK0pIeWUxeFBF9PTVTS0upxe/TbUJx5HEO6BEBYEXESBRNsbxm0bK4OGwu1Ts3UPO6x+GfOrQFAmOQ/IRk/71RBxOYW1C43oH3Xhmxx7cccYA/krewEbAIR05xKg/Qrkqw78k7tRMROGG1oRnj5JfuEsxZoddNSGOJVqxuK1iynf9G6kvQ8gzH8PM/42ROoElCeQG4lz2n4LF1seTar8cj1x8nBQbQ69wqw8Mz/qNEHE4wEmB2MEssXq80oolR29W8cNEazX4BjSETAVnwfKF2PPj/dSZeYEtJMC1AY4E89SV81J6sjaWNqqkfCqGDqq+ekXA1P7J3FqzCwTjC8hFXwUuvxDaP9HCL1eev7AvY5JFditNqCpWWgdxVGpajHfB6NQzlLkI16fpcNnYzg2CBhdUbLSNzexwXPXbosw1beLT99zHQ9vv5kUhrluyUWmSeb10tx9lMVBastKjE0B/eMKLD2sa83RGtotxnd8VE+f7o3IM/C9BeD0Z+ElHkM2dgfWtV/nX+rdVWqvb4sWLCkQtIQJlZoHHBjGYHV6GLA8sWyRA88KoVARzsw+jsyc54QCylMTHPzyc1ifOSrOPz+LhuxCTvbej5aZ3XJk3KfOFg+sIxQjRnuThaAqsLu/mafrNlCTPK5KwwdZSAKZCAYh/FgaAyNrdCzuirqOors8c7nxZ3y2LQFlydG5Hk3A0RPq6OxkXz7usjgRvVkvbpxC5DuoTB9G6BumuQoBSYeKs4JOD3pQlQnwS98Uzd6osLwaWEohXwAOn1GYKQQ4fZbRsz9iZ9laXel6vymEEvGaWivSNH8lsC0gryfFc4PfUs+euVUdOtskWr3vipmJKo6cqB6f208EYTaYPREWxnqb3T6MNv6leeYYmZeHmrFCPG9T/88MxRSqsyU00QPY/H4Pi1e6ODPpcGSlkWhLQzUQulYDKiFQH7fYSSVMXtk4eJb4fPsRdX7lS2Iy55J9+jtI+gdghIIQQK5/kFe4zUFb+Plq0vsBt1/6aSnrOmhyvHJgZmZxr5SA3LJlo+rpGdCt2dj6tesyF4y57zL1/h5eUdMvW+pjGO57NppOXxu5bkLZh/6OVy0FnRoU0L6gzpVJdHYlsWKlBXIFOhamEE8J8lyPrtwEZLOK+gcUUnX1WHJ+Fi2pMqaKAXTdBoSRxcdf+HhVm3/j5U2Xhk7TuxxVkzAt5a/K3Y++fO/+Vw4+tmXLRiV7egaICDw4FJtY35X/cGrh1TRo3kzW4Pd5OF9HKsjJxvD54NRMHS1M9YooqNLEZIB3X5/E8tVxWJ6Fih9DW0cMbk0VXsyguVmhLl3F4s4Ab760Cic+i0xTE9L1FkaODzDl9gUUtQe5/IvhmfIuOTQWcW3bjbIxNSRy+/6xeu89/FfFan7qqacGIDE3IMRnbykNOTAL3rSqsD5X/x49VvCxXD0q4jWt1O6MWCee20mJVJyWLHeRcHMQahYJOYiGmlGkUwappEamXeCZJ0P89CfjsG1AyDQsMYvJER+jowkUZ/PoHwjoSOEwEqleuuy8bmuy9Bdm8Zs+EXcStaa5cLN6eMfBO57bO7Rj27ZuuX37ESMBYOvWOZHo7m8v6VnU0HfJ2mVRZ77lr83M1CC16V3Yd6qJ6mKCWhNVfd+DpWBgLIH6+jpxrNfH6JBByBHc2joMn7aRLyXQ1gqkXMLIlIXRfAq+XoB8WRk3sS4s+63hseoJMRw+YYUzLahfeoOj6uqiBaWt1r6HH9j5jXuu+di2bYto8+bt5tyyPmc9PSAhRqq7novt7Kw7csWqpV7LUPMt+shQgtfFHueGjCcsBRGEFXles458OxMVw7huqptWKze8AZ6SUJRHewfwxosV7GAIrl1EOlbBhquW4om+CfPCyHS08cL3GTZvEZz4kKT6yyiZXRDVTvyTdeChe/fc8dX0dcw/q6xceYRfXU/k64cYM4QQM7O7ni3taI0fW7x+cWWlWPFJ2jeUCOKTD4lCxaLGTILaM6GKVafEI89PhVNFhzsbUzKd9WGbIsYGplFb6yDVlgVVDE70+qbvDAePHTzDI8FzTjBugequtTJdF3B9whPy5Bfknh33/OBr37b+lMThwm23Qbxe7fpt8psQAsYY0Ae7226+dNPGLeWm7sTR3nJxwcz35LrGXteTEQZHU1QoM/qLOqRELa1aUuXZSd/0n2LZdp6nU61ZHB2qx2gxDZO5UDS3X8ihP2ZVI1e3dKyhWvOYzO//Rvjsz/fd/tNHJ24XgmHMnCjx39EHiZlBRNyWxcpPfGzDPyy6+KZrc9bFOHp8KtSFM9r2inY8uRDxeEb3PPbtIJ+bwaJV1/nJdENsavRMNNT3dGHJhW9PrXnLn8cdGxQaMAlwIjwuykfvxMD+p57Ysa2y5eSZwWeZWdDcPsR/kIC5bVu33Lx5hwYYV2zApnfecOUnsyvfukm33ogJvciwAPY8dJepqamlZE2XLOamEYUabjKJWKqeq7mXy1p4WLrhBs8qHxDBwH0Yf+XxPS89Pf7ln+8+uwNgbNsGuXkz9P9UYT0nZDITEQPAlRfg6j+54qKbO9dd/lZuuxHDlaXaS8ZpZvSsIA5ZG0GGNdxEi0mmbYqm95MeehCjh3721P5neu/+xXPFnwDQzKDbbgP9byXgeevu7pbbtm0zr4JuuhiXX/6OjZ9buOYdV5UbupGjdi3nio4NwbjRMRmc/Hec2r/niRd2vnjnM4dmd84lOOGGG26U27dv1/i/sDkFlucPdtPVie6v37lp7/d3fpfvfr6ov/7cGH/rwTv5tq0X77/2rd4Nr2sR1N3dLf8Qp/wxQa0P37Tglq/963srd3796ukPvCfzaWBup3gd2P+Pbdy4UUk5J3V3LUm/bdmCpvWvhvKPAfafr1hDPF8gi9EAAAAASUVORK5CYII=";height:52px;object-fit:contain;border-radius:0;" alt="Logo Manggarai Barat"></div>
+      <div>
+        <h1>MABAR <span>KUA·PPAS</span></h1>
+        <p>Sistem Informasi Reviu Anggaran Daerah</p>
+      </div>
+    </div>
+    <div class="login-card">
+      <h2>Selamat Datang</h2>
+      <p class="sub">Inspektorat Kabupaten Manggarai Barat — Sistem Reviu KUA PPAS</p>
+      <div class="field-group">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="Masukkan username" autocomplete="username">
+      </div>
+      <div class="field-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLogin()">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="handleLogin()" style="margin-top:6px;">
+        <i class="ti ti-login"></i> Masuk ke Dashboard
+      </button>
+      <p class="login-hint">Demo akses: <strong>admin</strong> / <strong>admin123</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────────── APP SHELL ─────────────────────── -->
+<div id="app-container">
+
+  <!-- Sidebar Overlay (mobile) -->
+  <div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon" style="background:none;box-shadow:none;padding:2px;"><img src="data:image/png;base64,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";height:36px;object-fit:contain;" alt="Logo Manggarai Barat"></div>
+        <div class="logo-text">
+          <h1>MABAR <span>KUA·PPAS</span></h1>
+          <p>Reviu Anggaran Daerah</p>
+        </div>
+      </div>
+      <button class="sidebar-close-btn" onclick="closeSidebar()"><i class="ti ti-x"></i></button>
+    </div>
+
+    <nav class="nav" id="nav-container">
+      <div class="nav-section-label">Menu Utama</div>
+      <div class="nav-item active" data-view="dashboard">
+        <i class="ti ti-layout-dashboard"></i><span>Dashboard</span>
+      </div>
+      <div class="nav-item" data-view="arsip">
+        <i class="ti ti-archive"></i><span>Arsip Dokumen</span>
+      </div>
+      <div class="nav-item" data-view="ceklist">
+        <i class="ti ti-checklist"></i><span>Ceklist Kelengkapan</span>
+      </div>
+      <div class="nav-item" data-view="alur">
+        <i class="ti ti-git-branch"></i><span>Alur & Jadwal Reviu</span>
+      </div>
+      <div class="nav-section-label" style="margin-top:8px;">Referensi</div>
+      <div class="nav-item" data-view="regulasi">
+        <i class="ti ti-gavel"></i><span>Regulasi & SOP</span>
+      </div>
+      <div class="nav-item" data-view="opd">
+        <i class="ti ti-building-community"></i><span>Kelola OPD</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="version">
+        <span class="version-dot"></span>
+        <span>MABAR v7.0 — Inspektorat Kab. Manggarai Barat</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WRAP -->
+  <div class="main-wrap">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="topbar-menu-btn" onclick="openSidebar()"><i class="ti ti-menu-2"></i></button>
+      <div class="topbar-title" id="topbar-title">Dashboard <span>Tahun Anggaran <span id="topbar-year">2025</span></span></div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="exportSummary()"><i class="ti ti-download"></i> Export</button>
+        <button class="btn btn-outline btn-sm" onclick="handleLogout()"><i class="ti ti-logout"></i></button>
+      </div>
+    </header>
+
+    <!-- SCROLLABLE CONTENT -->
+    <div class="main-content">
+
+      <!-- ══════ DASHBOARD ══════ -->
+      <div class="view active" id="view-dashboard">
+        <div class="year-filter" id="dash-year-filter"></div>
+        <div class="stats-grid" id="dashboard-stats"></div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-activity"></i> Status Kesiapan Reviu</div>
+          <div id="readiness-status"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-files"></i> Daftar Dokumen Wajib <span class="card-sub">Sinkron dari Ceklist</span></div>
+          <div id="dash-doc-list" class="doc-grid"></div>
+        </div>
+      </div>
+
+      <!-- ══════ ARSIP DOKUMEN ══════ -->
+      <div class="view" id="view-arsip">
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="dokumen"><i class="ti ti-file"></i> Dokumen Lainnya</button>
+          <button class="tab-btn" data-tab="regulasi-arsip"><i class="ti ti-certificate"></i> Regulasi & SOP</button>
+        </div>
+
+        <!-- Tab: Dokumen -->
+        <div id="tab-dokumen" class="tab-content active">
+          <div class="card">
+            <div class="card-title"><i class="ti ti-filter"></i> Filter & Pencarian</div>
+            <div class="year-filter" id="arsip-year-filter"></div>
+            <div class="opd-filter-bar">
+              <label><i class="ti ti-building-community" style="font-size:14px;vertical-align:middle;"></i> OPD</label>
+              <select id="arsip-opd-filter" class="form-select" style="max-width:340px;">
+                <option value="semua">— Semua OPD —</option>
+              </select>
+            </div>
+            <div class="search-box">
+              <i class="ti ti-search"></i>
+              <input type="text" id="search-doc-arsip" placeholder="Cari nama dokumen…">
+            </div>
+            <div class="search-info" id="search-result-info"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="ti ti-map-pin"></i> Dokumen Perencanaan</div>
+            <div id="perencanaan-list" class="doc-grid"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="ti ti-coin"></i> Dokumen Penganggaran</div>
+            <div id="penganggaran-list" class="doc-grid"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="ti ti-paperclip"></i> Dokumen Pendukung</div>
+            <div id="pendukung-list" class="doc-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="ti ti-cloud-upload"></i> Upload Dokumen Baru</div>
+            <div class="form-group">
+              <label>Pilih File</label>
+              <input type="file" id="upload-file-input" class="form-file">
+            </div>
+            <div class="form-group">
+              <label>OPD</label>
+              <select id="doc-opd-select" class="form-select">
+                <option value="">— Pilih OPD —</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Kategori Dokumen</label>
+              <select id="doc-type-select" class="form-select">
+                <option value="perencanaan">Perencanaan</option>
+                <option value="penganggaran">Penganggaran</option>
+                <option value="pendukung">Pendukung</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tahun Anggaran</label>
+              <select id="doc-year-select" class="form-select">
+                <option value="2025">2025</option><option value="2026">2026</option>
+                <option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option>
+              </select>
+            </div>
+            <button class="btn btn-primary btn-full" id="upload-doc-btn"><i class="ti ti-upload"></i> Upload Dokumen</button>
+          </div>
+        </div>
+
+        <!-- Tab: Regulasi (Arsip) -->
+        <div id="tab-regulasi-arsip" class="tab-content">
+          <div class="card">
+            <div class="card-title"><i class="ti ti-gavel"></i> Daftar Regulasi & SOP</div>
+            <div id="regulasi-list-arsip"></div>
+            <div class="divider"></div>
+            <div class="card-title" style="margin-bottom:14px;"><i class="ti ti-plus"></i> Tambah Regulasi / SOP</div>
+            <div class="form-group">
+              <label>Nama Regulasi / SOP</label>
+              <input type="text" id="new-regulasi-nama" class="form-input" placeholder="Contoh: Permendagri No. 77 Tahun 2020">
+            </div>
+            <div class="form-group">
+              <label>File Dokumen (opsional)</label>
+              <input type="file" id="upload-regulasi-file" accept=".pdf,.jpg,.png" class="form-file">
+            </div>
+            <button class="btn btn-primary btn-full" id="add-regulasi-btn"><i class="ti ti-plus"></i> Tambah Regulasi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ CEKLIST ══════ -->
+      <div class="view" id="view-ceklist">
+        <div class="card">
+          <div class="card-title"><i class="ti ti-clipboard-list"></i> Ceklist Dokumen Wajib Pra-Reviu</div>
+          <div class="year-filter" id="ceklist-year-filter"></div>
+          
+          <!-- Mode Toggle: Global vs Per-OPD -->
+          <div class="ceklist-mode-toggle">
+            <button class="ceklist-mode-btn active" id="mode-btn-global" onclick="setCeklistMode('global')"><i class="ti ti-stack-2" style="font-size:14px;vertical-align:middle;margin-right:4px;"></i> Ceklist Global</button>
+            <button class="ceklist-mode-btn" id="mode-btn-opd" onclick="setCeklistMode('opd')"><i class="ti ti-building-community" style="font-size:14px;vertical-align:middle;margin-right:4px;"></i> Ceklist Per OPD</button>
+          </div>
+
+          <!-- Mode: Global -->
+          <div id="ceklist-global-mode">
+            <div id="checklist-container"></div>
+            <div style="margin-top: 24px;">
+              <div class="progress-bar"><div class="progress-fill" id="completion-progress"></div></div>
+              <div class="progress-info">
+                <span id="progress-label-left">Kelengkapan dokumen</span>
+                <span id="progress-label-right">0%</span>
+              </div>
+            </div>
+            <div style="text-align:center; margin-top:16px;" id="status-badge"></div>
+          </div>
+
+          <!-- Mode: Per-OPD -->
+          <div id="ceklist-opd-mode" style="display:none;">
+            <div class="opd-ceklist-selector">
+              <label><i class="ti ti-building-community" style="font-size:14px;vertical-align:middle;margin-right:4px;"></i> Pilih OPD</label>
+              <select id="ceklist-opd-select" onchange="renderCeklistOPD()">
+                <option value="">— Pilih OPD —</option>
+              </select>
+            </div>
+            <div id="ceklist-opd-content">
+              <div class="empty-state"><i class="ti ti-building-community"></i><p>Pilih OPD untuk melihat ceklist dokumen</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════ ALUR REVIU ══════ -->
+      <div class="view" id="view-alur">
+        <div class="card">
+          <div class="card-title"><i class="ti ti-photo"></i> Infografis Alur Reviu</div>
+          <div id="infografis-area"></div>
+          <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
+            <div style="flex:1; min-width:200px;">
+              <input type="file" id="upload-infografis" accept="image/*" class="form-file">
+            </div>
+            <button class="btn btn-primary" id="set-infografis-btn"><i class="ti ti-upload"></i> Unggah</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-calendar-time"></i> Jadwal Tahapan Reviu</div>
+          <div id="timeline-tahapan"></div>
+          <button class="btn btn-primary" style="margin-top:16px;" id="update-tahap-tanggal">
+            <i class="ti ti-device-floppy"></i> Simpan Jadwal
+          </button>
+        </div>
+      </div>
+
+      <!-- ══════ REGULASI ══════ -->
+      <div class="view" id="view-regulasi">
+        <div class="card">
+          <div class="card-title"><i class="ti ti-gavel"></i> Regulasi & SOP</div>
+          <div id="regulasi-main-list"></div>
+          <div class="divider"></div>
+          <div class="card-title" style="margin-bottom:14px;"><i class="ti ti-plus"></i> Tambah Regulasi / SOP</div>
+          <div class="form-group">
+            <label>Nama Regulasi / SOP</label>
+            <input type="text" id="new-regulasi-nama-2" class="form-input" placeholder="Contoh: Permendagri No. 77 Tahun 2020">
+          </div>
+          <div class="form-group">
+            <label>File Dokumen (opsional)</label>
+            <input type="file" id="upload-regulasi-file-2" accept=".pdf,.jpg,.png" class="form-file">
+          </div>
+          <button class="btn btn-primary btn-full" id="add-regulasi-btn-2"><i class="ti ti-plus"></i> Tambah Regulasi</button>
+        </div>
+      </div>
+
+      <!-- ══════ KELOLA OPD ══════ -->
+      <div class="view" id="view-opd">
+        <div class="card">
+          <div class="card-title"><i class="ti ti-building-community"></i> Daftar OPD <span class="card-sub" id="opd-count-label"></span></div>
+          <div id="opd-list-container"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><i class="ti ti-plus"></i> Tambah OPD Baru</div>
+          <div class="form-group">
+            <label>Nama OPD</label>
+            <input type="text" id="new-opd-nama" class="form-input" placeholder="Contoh: Dinas Pendidikan dan Kebudayaan">
+          </div>
+          <div class="form-group">
+            <label>Singkatan (opsional)</label>
+            <input type="text" id="new-opd-singkatan" class="form-input" placeholder="Contoh: DISDIKBUD" style="text-transform:uppercase;">
+          </div>
+          <button class="btn btn-primary btn-full" id="add-opd-btn"><i class="ti ti-plus"></i> Tambah OPD</button>
+        </div>
+
+        <!-- Kelola Dokumen Wajib Per OPD -->
+        <div class="card">
+          <div class="card-title"><i class="ti ti-list-check"></i> Atur Dokumen Wajib per OPD</div>
+          <p style="font-size:13px; color:var(--text-2); margin-bottom:16px;">Pilih OPD untuk mengatur jenis dokumen wajib yang harus diupload. Setiap OPD dapat memiliki daftar dokumen yang berbeda.</p>
+          <div class="form-group">
+            <label>Pilih OPD yang akan diatur</label>
+            <select id="manage-doc-opd-select" class="form-select" onchange="renderManageDocsForOPD()">
+              <option value="">— Pilih OPD —</option>
+            </select>
+          </div>
+          <div id="manage-docs-panel" style="display:none;">
+            <div class="opd-doc-panel-title" id="manage-docs-opd-title">Atur Dokumen Wajib</div>
+            <p style="font-size:12px;color:var(--text-3);margin-bottom:16px;">Centang dokumen yang wajib diupload oleh OPD ini per kategori. Dokumen yang tidak dicentang tidak akan muncul di ceklist OPD tersebut.</p>
+            <div id="manage-docs-list"></div>
+            <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="saveOPDDocs()"><i class="ti ti-device-floppy"></i> Simpan Pengaturan</button>
+              <button class="btn btn-outline" onclick="resetOPDDocsToDefault()"><i class="ti ti-refresh"></i> Reset ke Default</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main-content -->
+  </div><!-- /main-wrap -->
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- FILE PREVIEW MODAL -->
+  <div id="preview-modal" class="hidden">
+    <div class="preview-wrap">
+      <div class="preview-header">
+        <div class="preview-icon" id="preview-icon"><i class="ti ti-file"></i></div>
+        <div class="preview-title">
+          <h3 id="preview-filename">—</h3>
+          <p id="preview-filemeta">—</p>
+        </div>
+        <div class="preview-close" onclick="closePreviewModal()"><i class="ti ti-x"></i></div>
+      </div>
+      <div class="preview-body" id="preview-body"></div>
+      <div class="preview-footer">
+        <button class="btn btn-outline btn-sm" id="preview-download-btn"><i class="ti ti-download"></i> Unduh</button>
+        <button class="btn btn-ghost btn-sm" onclick="closePreviewModal()"><i class="ti ti-x"></i> Tutup</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app-container -->
+
+<script>
+/* ─────────────────────────────────────────────────────────
+   DATA STORE
+───────────────────────────────────────────────────────── */
+let selectedYear = "2025";
+const availableYears = ["2025","2026","2027","2028","2029"];
+
+// ── Struktur dokumen wajib DEFAULT per Kategori ──────────
+// Dokumen GENERAL = berlaku untuk seluruh OPD, diupload sekali
+const DOK_GENERAL = ["RPJMD","RKPD"];
+
+// Kategori dokumen wajib:
+// - perencanaan.items TIDAK termasuk RPJMD & RKPD (itu general)
+//   tapi saat render ditampilkan di atas sebagai "Dokumen General"
+const DOK_KATEGORI_DEFAULT = {
+  perencanaan: {
+    label: "Dokumen Perencanaan",
+    icon:  "ti-map-pin",
+    color: "var(--blue)",
+    items: ["Renstra SKPD","Renja SKPD"]
+  },
+  penganggaran: {
+    label: "Dokumen Penganggaran",
+    icon:  "ti-coin",
+    color: "var(--gold)",
+    items: ["KUA","PPAS"]
+  },
+  pendukung: {
+    label: "Dokumen Pendukung",
+    icon:  "ti-paperclip",
+    color: "var(--cyan)",
+    items: ["Surat Permohonan Reviu","DPA SKPD","Nota Dinas"]
+  }
+};
+
+// Arsip kategori mapping: kat → array arsip
+// "general" dokumen masuk ke dokumenPerencanaan
+function katToArsipArray(kat){
+  if(kat==="general" || kat==="perencanaan") return dokumenPerencanaan;
+  if(kat==="penganggaran") return dokumenPenganggaran;
+  return dokumenPendukung;
+}
+
+// Tambahkan entry arsip dari upload ceklist (jika belum ada)
+function arsipkanDariCeklist({ id, nama, fileName, fileData, fileSize, tglUpload, kat, opdId, opdNama }){
+  let arr = katToArsipArray(kat);
+  // Hindari duplikat berdasarkan id
+  if(arr.find(d=>d.id===id)) return;
+  let type = (kat==="general"||kat==="perencanaan") ? "perencanaan" : kat;
+  arr.push({ id, nama, fileName, fileData, fileSize, tglUpload, tahun:selectedYear, type, opdId:opdId||"", opdNama:opdNama||"", sumber:"ceklist" });
+}
+
+// Hapus entry arsip dari ceklist ketika file dihapus dari ceklist
+function hapusArsipDariCeklist(id){
+  [dokumenPerencanaan, dokumenPenganggaran, dokumenPendukung].forEach(arr=>{
+    let idx = arr.findIndex(d=>d.id===id && d.sumber==="ceklist");
+    if(idx!==-1) arr.splice(idx,1);
+  });
+}
+
+// ── Per-OPD konfigurasi dokumen per kategori ─────────────
+// opdDocConfig[opdId] = { perencanaan:[...], penganggaran:[...], pendukung:[...] }
+let opdDocConfig = {};
+
+// ── Per-OPD per-year store ────────────────────────────────
+// opdDokumenFiles[year][opdId][kat][docName] = { tersedia, fileName, fileData, fileSize, tglUpload }
+// opdChecklistStatus[year][opdId][kat] = [{nama, status}, ...]
+let opdDokumenFiles   = {};
+let opdChecklistStatus= {};
+
+// ── Global (bukan per-OPD) ────────────────────────────────
+// dokumenFiles[year][kat][docName]    = { tersedia, fileName, fileData, fileSize, tglUpload }
+// checklistStatus[year][kat] = [{nama, status}, ...]
+let dokumenFiles    = {};
+let checklistStatus = {};
+
+function _initStores(){
+  for(let y of availableYears){
+    dokumenFiles[y]       = {};
+    checklistStatus[y]    = {};
+    opdDokumenFiles[y]    = {};
+    opdChecklistStatus[y] = {};
+    // General docs (RPJMD, RKPD) — satu untuk semua OPD
+    dokumenFiles[y]["general"]    = {};
+    checklistStatus[y]["general"] = [];
+    for(let d of DOK_GENERAL){
+      dokumenFiles[y]["general"][d] = { tersedia:false, fileName:"", fileData:null, fileSize:0, tglUpload:"" };
+      checklistStatus[y]["general"].push({ nama:d, status:"belum", arsipId: y+"_general_"+d.replace(/\s/g,"_") });
+    }
+    // Per-kategori docs
+    for(let [kat,cfg] of Object.entries(DOK_KATEGORI_DEFAULT)){
+      dokumenFiles[y][kat]    = {};
+      checklistStatus[y][kat] = [];
+      for(let d of cfg.items){
+        dokumenFiles[y][kat][d] = { tersedia:false, fileName:"", fileData:null, fileSize:0, tglUpload:"" };
+        checklistStatus[y][kat].push({ nama:d, status:"belum" });
+      }
+    }
+  }
+}
+_initStores();
+
+// Sample data 2025
+const _sample2025 = {
+  general:     { "RPJMD":"RPJMD_2025.pdf","RKPD":"RKPD_2025.pdf" },
+  perencanaan: { "Renja SKPD":"Renja_2025.pdf" },
+  penganggaran: { "KUA":"KUA_2025.pdf","PPAS":"PPAS_2025.pdf" },
+  pendukung:   { "Surat Permohonan Reviu":"permohonan.pdf","DPA SKPD":"DPA_2025.pdf" }
+};
+for(let [kat,docs] of Object.entries(_sample2025)){
+  for(let [d,fn] of Object.entries(docs)){
+    if(dokumenFiles["2025"][kat]?.[d]!==undefined){
+      dokumenFiles["2025"][kat][d] = { tersedia:true, fileName:fn, fileData:null, fileSize:0, tglUpload:"2025-01-15" };
+      let item = checklistStatus["2025"][kat].find(i=>i.nama===d);
+      if(item) item.status = "lengkap";
+    }
+  }
+}
+
+let ceklistMode = "global"; // "global" | "opd"
+
+// ── Helpers ambil konfigurasi OPD ────────────────────────
+function getKategoriForOPD(opdId){
+  if(opdDocConfig[opdId]) return opdDocConfig[opdId];
+  let r = {};
+  for(let [k,v] of Object.entries(DOK_KATEGORI_DEFAULT)) r[k]=[...v.items];
+  return r;
+}
+
+function ensureOPDStore(year, opdId){
+  // "general" (RPJMD, RKPD) TIDAK disimpan per-OPD, diambil dari dokumenFiles global
+  let katCfg = getKategoriForOPD(opdId); // hanya kategori non-general
+  if(!opdDokumenFiles[year]) opdDokumenFiles[year]={};
+  if(!opdDokumenFiles[year][opdId]) opdDokumenFiles[year][opdId]={};
+  if(!opdChecklistStatus[year]) opdChecklistStatus[year]={};
+  if(!opdChecklistStatus[year][opdId]) opdChecklistStatus[year][opdId]={};
+  for(let [kat,items] of Object.entries(katCfg)){
+    if(!opdDokumenFiles[year][opdId][kat]) opdDokumenFiles[year][opdId][kat]={};
+    items.forEach(d=>{
+      if(!opdDokumenFiles[year][opdId][kat][d])
+        opdDokumenFiles[year][opdId][kat][d]={ tersedia:false, fileName:"", fileData:null, fileSize:0, tglUpload:"" };
+    });
+    if(!opdChecklistStatus[year][opdId][kat]){
+      opdChecklistStatus[year][opdId][kat] = items.map(d=>({ nama:d, status:"belum", arsipId: year+"_"+opdId+"_"+kat+"_"+d }));
+    } else {
+      items.forEach(d=>{
+        if(!opdChecklistStatus[year][opdId][kat].find(x=>x.nama===d))
+          opdChecklistStatus[year][opdId][kat].push({ nama:d, status:"belum", arsipId: year+"_"+opdId+"_"+kat+"_"+d });
+      });
+    }
+  }
+}
+
+let dokumenPerencanaan = [], dokumenPenganggaran = [], dokumenPendukung = [];
+let regulasiList = [
+  { id:"reg_1", nama:"Permendagri No. 77 Tahun 2020", fileName:"permendagri_77.pdf", fileData:null, tglUpload:"2025-01-10" },
+  { id:"reg_2", nama:"PP No. 12 Tahun 2019", fileName:"pp_12_2019.pdf", fileData:null, tglUpload:"2025-01-10" },
+  { id:"reg_3", nama:"SOP Reviu KUA PPAS v.2", fileName:"sop_reviu.pdf", fileData:null, tglUpload:"2025-01-15" }
+];
+let opdList = [
+  { id:"opd_1", nama:"Dinas Pendidikan dan Kebudayaan", singkatan:"DISDIKBUD" },
+  { id:"opd_2", nama:"Dinas Kesehatan", singkatan:"DINKES" },
+  { id:"opd_3", nama:"Dinas Pekerjaan Umum dan Penataan Ruang", singkatan:"DPUPR" },
+  { id:"opd_4", nama:"Dinas Sosial", singkatan:"DINSOS" },
+  { id:"opd_5", nama:"Badan Perencanaan Pembangunan Daerah", singkatan:"BAPPEDA" },
+  { id:"opd_6", nama:"Badan Pengelola Keuangan Daerah", singkatan:"BPKD" },
+  { id:"opd_7", nama:"Sekretariat Daerah", singkatan:"SETDA" },
+  { id:"opd_8", nama:"Dinas Kependudukan dan Pencatatan Sipil", singkatan:"DISDUKCAPIL" },
+];
+let infografisBase64 = "";
+let tahapanReviu = [
+  { nama:"Perencanaan Reviu", tanggalMulai:"2025-07-01", tanggalSelesai:"2025-07-10" },
+  { nama:"Pelaksanaan Reviu", tanggalMulai:"2025-07-11", tanggalSelesai:"2025-07-20" },
+  { nama:"Pelaporan Reviu",   tanggalMulai:"2025-07-21", tanggalSelesai:"2025-07-25" }
+];
+
+/* ─────────────────────────────────────────────────────────
+   LOCAL STORAGE
+───────────────────────────────────────────────────────── */
+function saveToLocal(){
+  try{
+    localStorage.setItem("mabar_v9", JSON.stringify({
+      dokumenFiles, checklistStatus, opdDokumenFiles, opdChecklistStatus,
+      opdDocConfig, dokumenPerencanaan, dokumenPenganggaran,
+      dokumenPendukung, regulasiList, infografisBase64, tahapanReviu, opdList
+    }));
+  }catch(e){ showToast("Penyimpanan penuh, data tidak tersimpan","error"); }
+}
+function loadFromLocal(){
+  try{
+    let d = localStorage.getItem("mabar_v9");
+    if(!d) return;
+    let p = JSON.parse(d);
+    if(p.dokumenFiles)        dokumenFiles        = p.dokumenFiles;
+    if(p.checklistStatus)     checklistStatus     = p.checklistStatus;
+    if(p.opdDokumenFiles)     opdDokumenFiles     = p.opdDokumenFiles;
+    if(p.opdChecklistStatus)  opdChecklistStatus  = p.opdChecklistStatus;
+    if(p.opdDocConfig)        opdDocConfig        = p.opdDocConfig;
+    if(p.dokumenPerencanaan)  dokumenPerencanaan  = p.dokumenPerencanaan;
+    if(p.dokumenPenganggaran) dokumenPenganggaran = p.dokumenPenganggaran;
+    if(p.dokumenPendukung)    dokumenPendukung    = p.dokumenPendukung;
+    if(p.regulasiList)        regulasiList        = p.regulasiList;
+    if(p.infografisBase64)    infografisBase64    = p.infografisBase64;
+    if(p.tahapanReviu)        tahapanReviu        = p.tahapanReviu;
+    if(p.opdList)             opdList             = p.opdList;
+  }catch(e){}
+}
+
+/* ─────────────────────────────────────────────────────────
+   HELPERS
+───────────────────────────────────────────────────────── */
+
+// Hitung % kelengkapan global (general + semua kategori)
+function getCompletionPct(){
+  let cs = checklistStatus[selectedYear];
+  if(!cs) return 0;
+  let all = Object.values(cs).flat();
+  if(!all.length) return 0;
+  return Math.round(all.filter(i=>i.status==="lengkap").length / all.length * 100);
+}
+
+// Hitung % kelengkapan per OPD (general shared + per-OPD kategori)
+function getOPDCompletionPct(opdId){
+  ensureOPDStore(selectedYear, opdId);
+  let st = opdChecklistStatus[selectedYear]?.[opdId];
+  let opdItems = st ? Object.values(st).flat() : [];
+  // Sertakan general docs (RPJMD, RKPD) yang shared
+  let generalItems = checklistStatus[selectedYear]?.["general"]||[];
+  let all = [...generalItems, ...opdItems];
+  if(!all.length) return 0;
+  return Math.round(all.filter(i=>i.status==="lengkap").length / all.length * 100);
+}
+
+function fmtFileSize(bytes){
+  if(!bytes) return '-';
+  if(bytes<1024) return bytes+'B';
+  if(bytes<1048576) return (bytes/1024).toFixed(1)+'KB';
+  return (bytes/1048576).toFixed(2)+'MB';
+}
+
+function showToast(msg, type="success"){
+  let c = document.getElementById("toast-container");
+  let t = document.createElement("div");
+  t.className = `toast ${type}`;
+  t.innerHTML = `<i class="ti ti-${type==='success'?'circle-check':'alert-circle'}"></i> ${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.opacity="0"; t.style.transform="translateX(24px)"; t.style.transition="0.2s"; setTimeout(()=>t.remove(),200); }, 2800);
+}
+
+function fmtDate(d){ return d||'-'; }
+
+/* ─────────────────────────────────────────────────────────
+   SIDEBAR (MOBILE)
+───────────────────────────────────────────────────────── */
+function openSidebar(){
+  document.getElementById("sidebar").classList.add("open");
+  document.getElementById("sidebar-overlay").classList.add("visible");
+}
+function closeSidebar(){
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebar-overlay").classList.remove("visible");
+}
+
+/* ─────────────────────────────────────────────────────────
+   LOGIN / LOGOUT
+───────────────────────────────────────────────────────── */
+function handleLogin(){
+  let u = document.getElementById("login-username").value.trim();
+  let p = document.getElementById("login-password").value;
+  if(u==="admin" && p==="admin123"){
+    document.getElementById("login-overlay").style.display = "none";
+    document.getElementById("app-container").style.display = "block";
+    loadFromLocal();
+    initApp();
+  } else {
+    showToast("Login gagal! Gunakan admin / admin123","error");
+    document.getElementById("login-password").value="";
+    document.getElementById("login-password").focus();
+  }
+}
+function handleLogout(){
+  if(confirm("Keluar dari aplikasi?")){
+    document.getElementById("app-container").style.display="none";
+    document.getElementById("login-overlay").style.display="flex";
+    document.getElementById("login-password").value="";
+  }
+}
+
+/* ─────────────────────────────────────────────────────────
+   PREVIEW MODAL
+───────────────────────────────────────────────────────── */
+let _previewDownloadFn = null;
+function openPreviewModal(fileData, fileName, fileSize){
+  let modal = document.getElementById("preview-modal");
+  document.getElementById("preview-filename").textContent = fileName||"File";
+  let sizeStr = fmtFileSize(fileSize);
+  let ext = (fileName||"").split('.').pop().toLowerCase();
+  document.getElementById("preview-filemeta").textContent = `Ukuran: ${sizeStr} · Format: ${ext.toUpperCase()||'—'}`;
+
+  // Icon by type
+  let iconEl = document.getElementById("preview-icon");
+  let iconMap = { pdf:"ti-file-type-pdf", jpg:"ti-photo", jpeg:"ti-photo", png:"ti-photo", gif:"ti-photo", webp:"ti-photo", doc:"ti-file-type-doc", docx:"ti-file-type-doc", xls:"ti-file-type-xls", xlsx:"ti-file-type-xls" };
+  iconEl.innerHTML = `<i class="ti ${iconMap[ext]||'ti-file'}"></i>`;
+
+  // Body content
+  let body = document.getElementById("preview-body");
+  if(!fileData){
+    body.innerHTML = `<div class="preview-no-support"><i class="ti ti-cloud-off"></i><p>File ini belum diunggah secara fisik (contoh data).<br>Upload file nyata untuk melihat preview.</p></div>`;
+  } else if(['jpg','jpeg','png','gif','webp'].includes(ext)){
+    body.innerHTML = `<img src="${fileData}" alt="${fileName}">`;
+  } else if(ext==='pdf'){
+    body.innerHTML = `<iframe src="${fileData}" title="${fileName}"></iframe>`;
+  } else {
+    body.innerHTML = `<div class="preview-no-support"><i class="ti ti-eye-off"></i><p>Preview tidak tersedia untuk format <strong>${ext.toUpperCase()}</strong>.<br>Klik <strong>Unduh</strong> untuk membuka file.</p></div>`;
+  }
+
+  // Download button
+  let dlBtn = document.getElementById("preview-download-btn");
+  if(fileData){
+    dlBtn.style.display="inline-flex";
+    _previewDownloadFn = ()=>{ let a=document.createElement('a');a.href=fileData;a.download=fileName;a.click(); };
+    dlBtn.onclick = _previewDownloadFn;
+  } else {
+    dlBtn.style.display="none";
+  }
+  modal.classList.remove("hidden");
+}
+function closePreviewModal(){
+  document.getElementById("preview-modal").classList.add("hidden");
+  document.getElementById("preview-body").innerHTML="";
+  _previewDownloadFn=null;
+}
+
+/* ─────────────────────────────────────────────────────────
+   CEKLIST MODE TOGGLE
+───────────────────────────────────────────────────────── */
+function setCeklistMode(mode){
+  ceklistMode = mode;
+  document.getElementById("ceklist-global-mode").style.display = mode==="global" ? "" : "none";
+  document.getElementById("ceklist-opd-mode").style.display    = mode==="opd"    ? "" : "none";
+  document.getElementById("mode-btn-global").classList.toggle("active", mode==="global");
+  document.getElementById("mode-btn-opd").classList.toggle("active",    mode==="opd");
+  if(mode==="opd") populateCeklistOPDDropdown();
+}
+
+function populateCeklistOPDDropdown(){
+  let sel = document.getElementById("ceklist-opd-select"); if(!sel) return;
+  let cur = sel.value;
+  sel.innerHTML = `<option value="">— Pilih OPD —</option>` +
+    opdList.map(o=>`<option value="${o.id}" ${cur===o.id?'selected':''}>${o.nama}${o.singkatan?' ('+o.singkatan+')':''}</option>`).join('');
+}
+
+/* ─────────────────────────────────────────────────────────
+   HELPER: render satu baris checklist item
+───────────────────────────────────────────────────────── */
+function _renderChecklistRow(item, docObj, onLengkap, onBelum, onTidak, onUpload, onView, onDownload, onDelete){
+  let hasFile = docObj?.tersedia||false;
+  let s = item.status;
+  let sizeTag = hasFile && docObj.fileSize ? `<span class="file-size-tag${docObj.fileSize>5*1048576?' warn':''}">${fmtFileSize(docObj.fileSize)}</span>` : '';
+  return `
+  <div class="checklist-item">
+    <div class="checklist-name">${item.nama}
+      ${hasFile ? `<div style="margin-top:3px;font-size:11px;color:var(--text-3);font-weight:400;">${docObj.fileName}</div>` : ''}
+    </div>
+    <div class="checklist-right">
+      <div class="status-btns">
+        <button class="status-btn ${s==='lengkap'?'s-lengkap':''}" onclick="${onLengkap}"><i class="ti ti-check" style="font-size:13px;"></i> Lengkap</button>
+        <button class="status-btn ${s==='belum'?'s-belum':''}" onclick="${onBelum}"><i class="ti ti-alert-triangle" style="font-size:13px;"></i> Belum</button>
+        <button class="status-btn ${s==='tidak_tersedia'?'s-tidak':''}" onclick="${onTidak}"><i class="ti ti-x" style="font-size:13px;"></i> Tidak</button>
+      </div>
+      ${sizeTag}
+      <div class="file-actions">
+        ${hasFile ? `
+          <button class="btn btn-success btn-xs" onclick="${onView}"><i class="ti ti-eye"></i> Lihat</button>
+          <button class="btn btn-success btn-xs" onclick="${onDownload}"><i class="ti ti-download"></i></button>
+          <button class="btn btn-danger btn-xs" onclick="${onDelete}"><i class="ti ti-trash"></i></button>
+        ` : `
+          <button class="btn btn-upload btn-xs" onclick="${onUpload}"><i class="ti ti-upload"></i> Upload</button>
+        `}
+      </div>
+    </div>
+  </div>`;
+}
+
+function _renderKategoriSection(katKey, items, getDocFn, onLengkap, onBelum, onTidak, onUpload, onView, onDownload, onDelete){
+  let cfg = DOK_KATEGORI_DEFAULT[katKey] || { label: katKey, icon:"ti-folder", color:"var(--text-2)" };
+  let lengkap = items.filter(i=>i.status==="lengkap").length;
+  return `
+  <div style="margin-bottom:20px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border-s);">
+      <span style="width:30px;height:30px;border-radius:8px;background:${cfg.color}22;display:flex;align-items:center;justify-content:center;">
+        <i class="ti ${cfg.icon}" style="color:${cfg.color};font-size:16px;"></i>
+      </span>
+      <span style="font-size:13px;font-weight:700;color:var(--text-1);">${cfg.label}</span>
+      <span class="badge ${lengkap===items.length?'badge-success':'badge-warning'}" style="font-size:10px;padding:2px 10px;">${lengkap}/${items.length} lengkap</span>
+    </div>
+    ${items.map(item => {
+      let doc = getDocFn(katKey, item.nama);
+      let esc = item.nama.replace(/'/g,"\\'");
+      return _renderChecklistRow(
+        item, doc,
+        onLengkap(katKey, esc), onBelum(katKey, esc), onTidak(katKey, esc),
+        onUpload(katKey, esc), onView(katKey, esc), onDownload(katKey, esc), onDelete(katKey, esc)
+      );
+    }).join('')}
+  </div>`;
+}
+
+/* ─────────────────────────────────────────────────────────
+   CHECKLIST GLOBAL (non-per-OPD)
+───────────────────────────────────────────────────────── */
+function setStatusManual(kat, nama, status){
+  let cs = checklistStatus[selectedYear]?.[kat];
+  if(!cs) return;
+  let idx = cs.findIndex(d=>d.nama===nama);
+  if(idx!==-1){
+    cs[idx].status = status;
+    if(status!=="lengkap" && dokumenFiles[selectedYear]?.[kat]?.[nama]?.tersedia)
+      dokumenFiles[selectedYear][kat][nama] = { tersedia:false, fileName:"", fileData:null, fileSize:0, tglUpload:"" };
+    saveToLocal(); renderChecklist(); renderDashboardStats();
+  }
+}
+
+function uploadDokumenWajib(kat, namaDokumen){
+  let inp = document.createElement("input"); inp.type="file";
+  inp.onchange = function(e){
+    let file = e.target.files[0]; if(!file) return;
+    let reader = new FileReader();
+    reader.onload = function(ev){
+      let today = new Date().toISOString().slice(0,10);
+      let arsipId = selectedYear+"_"+kat+"_"+namaDokumen.replace(/\s/g,"_");
+      dokumenFiles[selectedYear][kat][namaDokumen] = { tersedia:true, fileName:file.name, fileData:ev.target.result, fileSize:file.size, tglUpload:today, arsipId };
+      let item = checklistStatus[selectedYear][kat].find(d=>d.nama===namaDokumen);
+      if(item){ item.status="lengkap"; item.arsipId=arsipId; }
+      // Auto-arsip: general -> perencanaan, lainnya sesuai kat
+      arsipkanDariCeklist({ id:arsipId, nama:namaDokumen, fileName:file.name, fileData:ev.target.result,
+        fileSize:file.size, tglUpload:today, kat, opdId:"", opdNama:"(General)" });
+      saveToLocal(); renderChecklist(); renderDashboardStats();
+      showToast(`${namaDokumen} berhasil diupload & terarsip · ${fmtFileSize(file.size)}`);
+    };
+    reader.readAsDataURL(file);
+  };
+  inp.click();
+}
+function deleteDokumenWajib(kat, namaDokumen){
+  if(confirm(`Hapus file ${namaDokumen}?`)){
+    let stored = dokumenFiles[selectedYear]?.[kat]?.[namaDokumen];
+    let arsipId = stored?.arsipId || selectedYear+"_"+kat+"_"+namaDokumen.replace(/\s/g,"_");
+    dokumenFiles[selectedYear][kat][namaDokumen] = { tersedia:false, fileName:"", fileData:null, fileSize:0, tglUpload:"" };
+    let item = checklistStatus[selectedYear][kat].find(d=>d.nama===namaDokumen);
+    if(item) item.status="belum";
+    hapusArsipDariCeklist(arsipId);
+    saveToLocal(); renderChecklist(); renderDashboardStats();
+    showToast(`${namaDokumen} dihapus`);
+  }
+}
+function viewDokumenWajib(kat, nama){
+  let d = dokumenFiles[selectedYear]?.[kat]?.[nama];
+  openPreviewModal(d?.fileData||null, d?.fileName||nama, d?.fileSize||0);
+}
+function downloadDokumenWajib(kat, nama){
+  let d = dokumenFiles[selectedYear]?.[kat]?.[nama];
+  if(d?.fileData){ let a=document.createElement('a'); a.href=d.fileData; a.download=d.fileName; a.click(); showToast(`Mengunduh ${nama}`); }
+  else showToast("File belum tersedia","error");
+}
+
+function renderChecklist(){
+  let cont = document.getElementById("checklist-container"); if(!cont) return;
+  let cs = checklistStatus[selectedYear];
+  if(!cs){ cont.innerHTML='<p style="color:var(--text-3)">Data belum tersedia.</p>'; return; }
+
+  // ── Render General Docs (RPJMD, RKPD) di atas sendiri ──
+  let generalItems = cs["general"]||[];
+  let gLengkap = generalItems.filter(i=>i.status==="lengkap").length;
+  let generalHTML = `
+  <div style="margin-bottom:20px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--blue);">
+      <span style="width:30px;height:30px;border-radius:8px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;">
+        <i class="ti ti-world" style="color:var(--blue);font-size:16px;"></i>
+      </span>
+      <span style="font-size:13px;font-weight:800;color:var(--blue);">Dokumen General (Berlaku Seluruh OPD)</span>
+      <span class="badge ${gLengkap===generalItems.length?'badge-success':'badge-warning'}" style="font-size:10px;padding:2px 10px;">${gLengkap}/${generalItems.length} lengkap</span>
+      <span style="font-size:11px;color:var(--text-3);margin-left:4px;">Diupload sekali, berlaku untuk semua OPD</span>
+    </div>
+    ${generalItems.map(item=>{
+      let doc = dokumenFiles[selectedYear]?.["general"]?.[item.nama];
+      let hasFile = doc?.tersedia||false;
+      let s = item.status;
+      let esc = item.nama.replace(/\'/g,"\\'");
+      let sizeTag = hasFile && doc.fileSize ? `<span class="file-size-tag${doc.fileSize>5*1048576?' warn':''}">${fmtFileSize(doc.fileSize)}</span>` : '';
+      return `
+      <div class="checklist-item" style="border-left:3px solid var(--blue);">
+        <div class="checklist-name">${item.nama}
+          ${hasFile?`<div style="margin-top:3px;font-size:11px;color:var(--text-3);">${doc.fileName}</div>`:''}
+        </div>
+        <div class="checklist-right">
+          <div class="status-btns">
+            <button class="status-btn ${s==='lengkap'?'s-lengkap':''}" onclick="setStatusManual('general','${esc}','lengkap')"><i class="ti ti-check" style="font-size:13px;"></i> Lengkap</button>
+            <button class="status-btn ${s==='belum'?'s-belum':''}" onclick="setStatusManual('general','${esc}','belum')"><i class="ti ti-alert-triangle" style="font-size:13px;"></i> Belum</button>
+            <button class="status-btn ${s==='tidak_tersedia'?'s-tidak':''}" onclick="setStatusManual('general','${esc}','tidak_tersedia')"><i class="ti ti-x" style="font-size:13px;"></i> Tidak</button>
+          </div>
+          ${sizeTag}
+          <div class="file-actions">
+            ${hasFile ? `
+              <button class="btn btn-success btn-xs" onclick="viewDokumenWajib('general','${esc}')"><i class="ti ti-eye"></i> Lihat</button>
+              <button class="btn btn-success btn-xs" onclick="downloadDokumenWajib('general','${esc}')"><i class="ti ti-download"></i></button>
+              <button class="btn btn-danger btn-xs" onclick="deleteDokumenWajib('general','${esc}')"><i class="ti ti-trash"></i></button>
+            ` : `
+              <button class="btn btn-upload btn-xs" onclick="uploadDokumenWajib('general','${esc}')"><i class="ti ti-upload"></i> Upload</button>
+            `}
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  // ── Render kategori lainnya ──
+  let katHTML = Object.entries(DOK_KATEGORI_DEFAULT).map(([katKey])=>{
+    let items = cs[katKey]||[];
+    return _renderKategoriSection(
+      katKey, items,
+      (k,n) => dokumenFiles[selectedYear]?.[k]?.[n],
+      (k,n) => `setStatusManual('${k}','${n}','lengkap')`,
+      (k,n) => `setStatusManual('${k}','${n}','belum')`,
+      (k,n) => `setStatusManual('${k}','${n}','tidak_tersedia')`,
+      (k,n) => `uploadDokumenWajib('${k}','${n}')`,
+      (k,n) => `viewDokumenWajib('${k}','${n}')`,
+      (k,n) => `downloadDokumenWajib('${k}','${n}')`,
+      (k,n) => `deleteDokumenWajib('${k}','${n}')`
+    );
+  }).join('');
+
+  cont.innerHTML = generalHTML + katHTML;
+  updateProgressBar();
+}
+
+function updateProgressBar(){
+  let pct = getCompletionPct();
+  let fill = document.getElementById("completion-progress");
+  let lbl  = document.getElementById("progress-label-right");
+  let lblL = document.getElementById("progress-label-left");
+  let badge= document.getElementById("status-badge");
+  if(fill) fill.style.width = pct+"%";
+  if(lbl)  lbl.textContent = pct+"%";
+  if(lblL){
+    let cs = checklistStatus[selectedYear]||{};
+    let all = Object.values(cs).flat();
+    lblL.textContent = `${all.filter(i=>i.status==='lengkap').length} dari ${all.length} dokumen lengkap`;
+  }
+  if(badge) badge.innerHTML = pct===100
+    ? `<span class="badge badge-success"><i class="ti ti-circle-check"></i> STATUS: SIAP DIREVIU</span>`
+    : `<span class="badge badge-warning"><i class="ti ti-alert-triangle"></i> STATUS: BELUM SIAP DIREVIU — ${100-pct}% lagi</span>`;
+}
+
+/* ─────────────────────────────────────────────────────────
+   CEKLIST PER OPD
+───────────────────────────────────────────────────────── */
+function renderCeklistOPD(){
+  let opdId = document.getElementById("ceklist-opd-select")?.value;
+  let cont  = document.getElementById("ceklist-opd-content"); if(!cont) return;
+  if(!opdId){
+    cont.innerHTML = `<div class="empty-state"><i class="ti ti-building-community"></i><p>Pilih OPD untuk melihat ceklist dokumen</p></div>`;
+    return;
+  }
+  ensureOPDStore(selectedYear, opdId);
+  let opd    = opdList.find(o=>o.id===opdId);
+  let katCfg = getKategoriForOPD(opdId);
+  let st     = opdChecklistStatus[selectedYear][opdId]||{};
+  let pct    = getOPDCompletionPct(opdId);
+
+  // Hitung total: general (shared) + per-OPD
+  let generalItems = checklistStatus[selectedYear]?.["general"]||[];
+  let opdItems     = Object.values(st).flat();
+  let allItems     = [...generalItems, ...opdItems];
+  let lengkap      = allItems.filter(i=>i.status==="lengkap").length;
+
+  // ── General Docs (RPJMD, RKPD) ditampilkan sebagai shared, upload dari global ──
+  let gLengkap = generalItems.filter(i=>i.status==="lengkap").length;
+  let generalHTML = `
+  <div style="margin-bottom:20px;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--blue);">
+      <span style="width:28px;height:28px;border-radius:7px;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;">
+        <i class="ti ti-world" style="color:var(--blue);font-size:14px;"></i>
+      </span>
+      <span style="font-size:13px;font-weight:800;color:var(--blue);">Dokumen General (Bersama Seluruh OPD)</span>
+      <span class="badge ${gLengkap===generalItems.length?"badge-success":"badge-warning"}" style="font-size:10px;padding:2px 10px;">${gLengkap}/${generalItems.length} lengkap</span>
+    </div>
+    ${generalItems.map(item=>{
+      let doc = dokumenFiles[selectedYear]?.["general"]?.[item.nama];
+      let hasFile = doc?.tersedia||false;
+      let s = item.status;
+      let esc = item.nama.replace(/\'/g,"\\'");
+      let sizeTag = hasFile&&doc.fileSize ? `<span class="file-size-tag${doc.fileSize>5*1048576?" warn":""}">${fmtFileSize(doc.fileSize)}</span>` : "";
+      return `
+      <div class="checklist-item" style="border-left:3px solid var(--blue);opacity:${hasFile?1:0.85};">
+        <div class="checklist-name">${item.nama}
+          <div style="margin-top:2px;font-size:11px;color:var(--blue);font-weight:500;"><i class="ti ti-share" style="font-size:11px;"></i> Dipakai bersama semua OPD</div>
+          ${hasFile?`<div style="margin-top:2px;font-size:11px;color:var(--text-3);">${doc.fileName}</div>`:""}
+        </div>
+        <div class="checklist-right">
+          <div class="status-btns">
+            <button class="status-btn ${s==="lengkap"?"s-lengkap":""}" style="opacity:.7;cursor:default;" disabled><i class="ti ti-check" style="font-size:13px;"></i> ${s==="lengkap"?"Lengkap":""}</button>
+          </div>
+          ${sizeTag}
+          <div class="file-actions">
+            ${hasFile ? `
+              <button class="btn btn-success btn-xs" onclick="viewDokumenWajib(\'general\',\'${esc}\')"><i class="ti ti-eye"></i> Lihat</button>
+              <button class="btn btn-success btn-xs" onclick="downloadDokumenWajib(\'general\',\'${esc}\')"><i class="ti ti-download"></i></button>
+            ` : `
+              <span style="font-size:11px;color:var(--text-3);padding:4px 8px;">Upload di Ceklist Global</span>
+            `}
+          </div>
+        </div>
+      </div>`;
+    }).join("")}
+  </div>`;
+
+  // ── Dokumen per-OPD per kategori ──
+  let sectionHTML = Object.entries(katCfg).map(([katKey, items])=>{
+    let itemObjs = (st[katKey]||[]).filter(i=>items.includes(i.nama));
+    let cfg = DOK_KATEGORI_DEFAULT[katKey]||{ label:katKey, icon:"ti-folder", color:"var(--text-2)" };
+    let kLengkap = itemObjs.filter(i=>i.status==="lengkap").length;
+    return `
+    <div style="margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border-s);">
+        <span style="width:30px;height:30px;border-radius:8px;background:${cfg.color}22;display:flex;align-items:center;justify-content:center;">
+          <i class="ti ${cfg.icon}" style="color:${cfg.color};font-size:16px;"></i>
+        </span>
+        <span style="font-size:13px;font-weight:700;color:var(--text-1);">${cfg.label}</span>
+        <span class="badge ${kLengkap===itemObjs.length?"badge-success":"badge-warning"}" style="font-size:10px;padding:2px 10px;">${kLengkap}/${itemObjs.length} lengkap</span>
+      </div>
+      ${itemObjs.map(item=>{
+        let doc = opdDokumenFiles[selectedYear]?.[opdId]?.[katKey]?.[item.nama];
+        let hasFile = doc?.tersedia||false;
+        let s = item.status;
+        let esc = item.nama.replace(/\'/g,"\\'");
+        let sizeTag = hasFile&&doc.fileSize ? `<span class="file-size-tag${doc.fileSize>5*1048576?" warn":""}">${fmtFileSize(doc.fileSize)}</span>` : "";
+        return `
+        <div class="checklist-item">
+          <div class="checklist-name">${item.nama}
+            ${hasFile?`<div style="margin-top:3px;font-size:11px;color:var(--text-3);font-weight:400;">${doc.fileName}</div>`:""}
+          </div>
+          <div class="checklist-right">
+            <div class="status-btns">
+              <button class="status-btn ${s==="lengkap"?"s-lengkap":""}" onclick="setOPDStatus(\'${opdId}\',\'${katKey}\',\'${esc}\',\'lengkap\')"><i class="ti ti-check" style="font-size:13px;"></i> Lengkap</button>
+              <button class="status-btn ${s==="belum"?"s-belum":""}" onclick="setOPDStatus(\'${opdId}\',\'${katKey}\',\'${esc}\',\'belum\')"><i class="ti ti-alert-triangle" style="font-size:13px;"></i> Belum</button>
+              <button class="status-btn ${s==="tidak_tersedia"?"s-tidak":""}" onclick="setOPDStatus(\'${opdId}\',\'${katKey}\',\'${esc}\',\'tidak_tersedia\')"><i class="ti ti-x" style="font-size:13px;"></i> Tidak</button>
+            </div>
+            ${sizeTag}
+            <div class="file-actions">
+              ${hasFile ? `
+                <button class="btn btn-success btn-xs" onclick="viewOPDDoc(\'${opdId}\',\'${katKey}\',\'${esc}\')"><i class="ti ti-eye"></i> Lihat</button>
+                <button class="btn btn-success btn-xs" onclick="downloadOPDDoc(\'${opdId}\',\'${katKey}\',\'${esc}\')"><i class="ti ti-download"></i></button>
+                <button class="btn btn-danger btn-xs" onclick="deleteOPDDoc(\'${opdId}\',\'${katKey}\',\'${esc}\')"><i class="ti ti-trash"></i></button>
+              ` : `
+                <button class="btn btn-upload btn-xs" onclick="uploadOPDDoc(\'${opdId}\',\'${katKey}\',\'${esc}\')"><i class="ti ti-upload"></i> Upload</button>
+              `}
+            </div>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }).join("");
+
+  // Hitung pct inklusif general
+  let totalPct = allItems.length ? Math.round(allItems.filter(i=>i.status==="lengkap").length/allItems.length*100) : 0;
+
+  cont.innerHTML = `
+    <div class="opd-progress-row">
+      <div class="opd-progress-pct">${totalPct}%</div>
+      <div class="opd-progress-info">
+        <div class="opd-progress-label"><strong>${opd?.singkatan||opd?.nama||opdId}</strong> — ${lengkap} dari ${allItems.length} dokumen lengkap (termasuk dokumen general)</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${totalPct}%"></div></div>
+      </div>
+      <span class="badge ${totalPct===100?"badge-success":"badge-warning"}">${totalPct===100?"Siap Direviu":"Belum Lengkap"}</span>
+    </div>
+    ${generalHTML}
+    ${sectionHTML}`;
+}
+
+function setOPDStatus(opdId, kat, nama, status){
+  ensureOPDStore(selectedYear, opdId);
+  let arr = opdChecklistStatus[selectedYear][opdId][kat];
+  if(!arr) return;
+  let idx = arr.findIndex(d=>d.nama===nama);
+  if(idx!==-1){
+    arr[idx].status = status;
+    if(status!=="lengkap" && opdDokumenFiles[selectedYear]?.[opdId]?.[kat]?.[nama]?.tersedia)
+      opdDokumenFiles[selectedYear][opdId][kat][nama] = { tersedia:false, fileName:"", fileData:null, fileSize:0, tglUpload:"" };
+    saveToLocal(); renderCeklistOPD();
+  }
+}
+function uploadOPDDoc(opdId, kat, namaDokumen){
+  let inp = document.createElement("input"); inp.type="file";
+  inp.onchange = function(e){
+    let file = e.target.files[0]; if(!file) return;
+    let reader = new FileReader();
+    reader.onload = function(ev){
+      let today = new Date().toISOString().slice(0,10);
+      let arsipId = selectedYear+"_"+opdId+"_"+kat+"_"+namaDokumen.replace(/\s/g,"_");
+      ensureOPDStore(selectedYear, opdId);
+      if(!opdDokumenFiles[selectedYear][opdId][kat]) opdDokumenFiles[selectedYear][opdId][kat]={};
+      opdDokumenFiles[selectedYear][opdId][kat][namaDokumen] = { tersedia:true, fileName:file.name, fileData:ev.target.result, fileSize:file.size, tglUpload:today, arsipId };
+      let arr = opdChecklistStatus[selectedYear][opdId][kat];
+      if(arr){ let item=arr.find(d=>d.nama===namaDokumen); if(item){ item.status="lengkap"; item.arsipId=arsipId; } }
+      // Auto-arsip ke menu Arsip Dokumen
+      let opd = opdList.find(o=>o.id===opdId);
+      arsipkanDariCeklist({ id:arsipId, nama:namaDokumen, fileName:file.name, fileData:ev.target.result,
+        fileSize:file.size, tglUpload:today, kat, opdId, opdNama:opd?.nama||opdId });
+      saveToLocal(); renderCeklistOPD();
+      showToast(`${namaDokumen} diupload & terarsip (${fmtFileSize(file.size)})`);
+    };
+    reader.readAsDataURL(file);
+  };
+  inp.click();
+}
+function viewOPDDoc(opdId, kat, nama){
+  let d = opdDokumenFiles[selectedYear]?.[opdId]?.[kat]?.[nama];
+  openPreviewModal(d?.fileData||null, d?.fileName||nama, d?.fileSize||0);
+}
+function downloadOPDDoc(opdId, kat, nama){
+  let d = opdDokumenFiles[selectedYear]?.[opdId]?.[kat]?.[nama];
+  if(d?.fileData){ let a=document.createElement('a');a.href=d.fileData;a.download=d.fileName;a.click(); }
+  else showToast("File belum tersedia","error");
+}
+function deleteOPDDoc(opdId, kat, nama){
+  if(confirm(`Hapus file ${nama}?`)){
+    ensureOPDStore(selectedYear, opdId);
+    let stored = opdDokumenFiles[selectedYear]?.[opdId]?.[kat]?.[nama];
+    let arsipId = stored?.arsipId || selectedYear+"_"+opdId+"_"+kat+"_"+nama.replace(/\s/g,"_");
+    if(opdDokumenFiles[selectedYear][opdId][kat])
+      opdDokumenFiles[selectedYear][opdId][kat][nama] = { tersedia:false, fileName:"", fileData:null, fileSize:0, tglUpload:"" };
+    let arr = opdChecklistStatus[selectedYear][opdId][kat];
+    if(arr){ let item=arr.find(d=>d.nama===nama); if(item) item.status="belum"; }
+    hapusArsipDariCeklist(arsipId);
+    saveToLocal(); renderCeklistOPD(); showToast(`${nama} dihapus`);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────
+   MANAGE DOKUMEN PER OPD (di halaman Kelola OPD)
+───────────────────────────────────────────────────────── */
+function renderManageDocsForOPD(){
+  let opdId = document.getElementById("manage-doc-opd-select")?.value;
+  let panel = document.getElementById("manage-docs-panel");
+  if(!opdId){ panel.style.display="none"; return; }
+  panel.style.display="";
+  let opd     = opdList.find(o=>o.id===opdId);
+  let curCfg  = getKategoriForOPD(opdId); // {perencanaan:[...], penganggaran:[...], pendukung:[...]}
+  document.getElementById("manage-docs-opd-title").textContent = `Atur Dokumen Wajib — ${opd?.nama||opdId}`;
+
+  let list = document.getElementById("manage-docs-list");
+  // Render per kategori
+  list.innerHTML = Object.entries(DOK_KATEGORI_DEFAULT).map(([katKey, katCfg])=>{
+    let cur = curCfg[katKey]||[];
+    // Custom docs in cur not in default
+    let customDocs = cur.filter(d=>!katCfg.items.includes(d));
+    return `
+    <div style="margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="width:26px;height:26px;border-radius:7px;background:${katCfg.color}22;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="ti ${katCfg.icon}" style="color:${katCfg.color};font-size:14px;"></i>
+        </span>
+        <span style="font-size:12px;font-weight:700;color:var(--text-1);text-transform:uppercase;letter-spacing:.04em;">${katCfg.label}</span>
+      </div>
+      ${katCfg.items.map(d=>`
+        <div class="doc-manage-item">
+          <input type="checkbox" data-kat="${katKey}" value="${d}" ${cur.includes(d)?'checked':''}>
+          <span>${d}</span>
+          <span class="doc-type-tag">Default</span>
+        </div>`).join('')}
+      ${customDocs.map(d=>`
+        <div class="doc-manage-item">
+          <input type="checkbox" data-kat="${katKey}" value="${d}" checked>
+          <span>${d}</span>
+          <span class="doc-type-tag" style="background:var(--green-soft);color:var(--green);border-color:rgba(16,185,129,0.25);">Khusus OPD</span>
+          <button class="btn btn-danger btn-xs" style="margin-left:4px;" onclick="removeCustomDoc('${opdId}','${katKey}','${d}')"><i class="ti ti-trash"></i></button>
+        </div>`).join('')}
+      <div class="add-custom-doc-row" style="margin-top:8px;">
+        <input type="text" id="new-custom-doc-${katKey}" placeholder="Tambah dokumen khusus untuk ${katCfg.label}…">
+        <button class="btn btn-outline btn-sm" onclick="addCustomDocForOPD('${opdId}','${katKey}')"><i class="ti ti-plus"></i> Tambah</button>
+      </div>
+    </div>`;
+  }).join('<div style="height:1px;background:var(--border-s);margin:14px 0;"></div>');
+}
+
+function addCustomDocForOPD(opdId, katKey){
+  let nameInput = document.getElementById(`new-custom-doc-${katKey}`);
+  if(!opdId){ showToast("Pilih OPD terlebih dahulu","error"); return; }
+  let nama = nameInput.value.trim();
+  if(!nama){ showToast("Nama dokumen tidak boleh kosong","error"); return; }
+  if(!opdDocConfig[opdId]) opdDocConfig[opdId] = {};
+  if(!opdDocConfig[opdId][katKey]) opdDocConfig[opdId][katKey] = [...(DOK_KATEGORI_DEFAULT[katKey]?.items||[])];
+  if(opdDocConfig[opdId][katKey].includes(nama)){ showToast("Dokumen sudah ada","error"); return; }
+  opdDocConfig[opdId][katKey].push(nama);
+  nameInput.value="";
+  saveToLocal(); renderManageDocsForOPD();
+  showToast(`"${nama}" ditambahkan ke ${DOK_KATEGORI_DEFAULT[katKey]?.label||katKey}`);
+}
+
+function removeCustomDoc(opdId, katKey, nama){
+  if(!opdDocConfig[opdId]?.[katKey]) return;
+  opdDocConfig[opdId][katKey] = opdDocConfig[opdId][katKey].filter(d=>d!==nama);
+  saveToLocal(); renderManageDocsForOPD();
+  showToast(`"${nama}" dihapus dari daftar`);
+}
+
+function saveOPDDocs(){
+  let opdId = document.getElementById("manage-doc-opd-select")?.value;
+  if(!opdId){ showToast("Pilih OPD terlebih dahulu","error"); return; }
+
+  // Ambil semua checkbox per kategori
+  let newCfg = {};
+  let totalSelected = 0;
+  document.querySelectorAll("#manage-docs-list input[type=checkbox]").forEach(cb=>{
+    let kat = cb.dataset.kat;
+    if(!newCfg[kat]) newCfg[kat]=[];
+    if(cb.checked){ newCfg[kat].push(cb.value); totalSelected++; }
+  });
+  // Sertakan custom docs yang ada di opdDocConfig tapi tidak di default
+  let existingCfg = opdDocConfig[opdId]||{};
+  for(let [kat, items] of Object.entries(existingCfg)){
+    let defaultItems = DOK_KATEGORI_DEFAULT[kat]?.items||[];
+    items.filter(d=>!defaultItems.includes(d)).forEach(d=>{
+      if(!newCfg[kat]) newCfg[kat]=[];
+      if(!newCfg[kat].includes(d)) newCfg[kat].push(d);
+    });
+  }
+  if(!totalSelected){ showToast("Pilih minimal 1 dokumen wajib","error"); return; }
+
+  opdDocConfig[opdId] = newCfg;
+
+  // Sinkronisasi store checklist per tahun
+  availableYears.forEach(y=>{
+    if(!opdChecklistStatus[y]) opdChecklistStatus[y]={};
+    if(!opdDokumenFiles[y]) opdDokumenFiles[y]={};
+    if(!opdChecklistStatus[y][opdId]) opdChecklistStatus[y][opdId]={};
+    if(!opdDokumenFiles[y][opdId]) opdDokumenFiles[y][opdId]={};
+    for(let [kat, items] of Object.entries(newCfg)){
+      let existing = opdChecklistStatus[y][opdId][kat]||[];
+      opdChecklistStatus[y][opdId][kat] = items.map(d=>{
+        let ex = existing.find(x=>x.nama===d);
+        return ex||{ nama:d, status:"belum" };
+      });
+      if(!opdDokumenFiles[y][opdId][kat]) opdDokumenFiles[y][opdId][kat]={};
+      items.forEach(d=>{
+        if(!opdDokumenFiles[y][opdId][kat][d])
+          opdDokumenFiles[y][opdId][kat][d]={ tersedia:false, fileName:"", fileData:null, fileSize:0, tglUpload:"" };
+      });
+    }
+  });
+  saveToLocal();
+  let opd = opdList.find(o=>o.id===opdId);
+  showToast(`Dokumen wajib ${opd?.singkatan||opd?.nama} tersimpan (${totalSelected} dokumen)`);
+}
+
+function resetOPDDocsToDefault(){
+  let opdId = document.getElementById("manage-doc-opd-select")?.value;
+  if(!opdId){ showToast("Pilih OPD terlebih dahulu","error"); return; }
+  if(!confirm("Reset ke dokumen default? Pengaturan khusus akan hilang.")) return;
+  delete opdDocConfig[opdId];
+  saveToLocal(); renderManageDocsForOPD();
+  showToast("Direset ke dokumen default");
+}
+
+function populateManageDocOPDDropdown(){
+  let sel = document.getElementById("manage-doc-opd-select"); if(!sel) return;
+  let cur = sel.value;
+  sel.innerHTML = `<option value="">— Pilih OPD —</option>` +
+    opdList.map(o=>`<option value="${o.id}" ${cur===o.id?'selected':''}>${o.nama}${o.singkatan?' ('+o.singkatan+')':''}</option>`).join('');
+}
+
+/* ─────────────────────────────────────────────────────────
+   DASHBOARD
+───────────────────────────────────────────────────────── */
+function renderDashboardStats(){
+  let cs    = checklistStatus[selectedYear]||{};
+  let allItems = Object.values(cs).flat();
+  let pct   = getCompletionPct();
+  let lengkap  = allItems.filter(i=>i.status==="lengkap").length;
+  let total    = allItems.length;
+  let arsipCount = [...dokumenPerencanaan,...dokumenPenganggaran,...dokumenPendukung].filter(d=>d.tahun===selectedYear).length;
+
+  document.getElementById("dashboard-stats").innerHTML = `
+    <div class="stat-card">
+      <div class="stat-icon"><i class="ti ti-files"></i></div>
+      <div><div class="stat-value">${lengkap}<span style="font-size:18px;color:var(--text-3)">/${total}</span></div><div class="stat-label">Dokumen Wajib Lengkap (${selectedYear})</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="ti ti-chart-pie"></i></div>
+      <div><div class="stat-value" style="color:${pct===100?'var(--green)':pct>=60?'var(--gold)':'var(--red)'}">${pct}%</div><div class="stat-label">Tingkat Kelengkapan</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon gold"><i class="ti ti-building-community"></i></div>
+      <div><div class="stat-value">${opdList.length}</div><div class="stat-label">OPD Terdaftar</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(139,92,246,.14);color:#a78bfa;"><i class="ti ti-archive"></i></div>
+      <div><div class="stat-value">${arsipCount}</div><div class="stat-label">Dokumen Arsip (${selectedYear})</div></div>
+    </div>
+  `;
+
+  // Readiness band
+  document.getElementById("readiness-status").innerHTML = `
+    <div class="readiness-band">
+      <div>
+        <div class="readiness-pct">${pct}%</div>
+        <div class="readiness-label">${pct===100 ? "✅ Semua dokumen wajib lengkap, reviu siap dilaksanakan" : "⚠ Masih ada dokumen belum lengkap untuk tahun "+selectedYear}</div>
+      </div>
+      <div style="flex:1; min-width:160px;">
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+    </div>
+  `;
+
+  // Topbar year
+  document.getElementById("topbar-year").textContent = selectedYear;
+
+  // Doc list — grouped by category
+  document.getElementById("dash-doc-list").innerHTML = Object.entries(DOK_KATEGORI_DEFAULT).map(([katKey, katCfg])=>{
+    let items = cs[katKey]||[];
+    return `
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <i class="ti ${katCfg.icon}" style="color:${katCfg.color};font-size:15px;"></i>
+        <span style="font-size:11px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em;">${katCfg.label}</span>
+      </div>
+      ${items.map(item=>{
+        let kat = dokumenFiles[selectedYear]?.[katKey];
+        let isUp = kat?.[item.nama]?.tersedia;
+        let fn   = kat?.[item.nama]?.fileName||'—';
+        let s = item.status;
+        let badgeCls = s==='lengkap'?'badge-success':s==='tidak_tersedia'?'badge-danger':'badge-warning';
+        let badgeTxt = s==='lengkap'?(isUp?'Ada File':'Lengkap'):s==='belum'?'Belum':'Tidak Ada';
+        return `
+        <div class="doc-card">
+          <div class="doc-info">
+            <div class="doc-name">${item.nama}</div>
+            <div class="doc-meta">Status: ${s==='lengkap'?'Lengkap':s==='belum'?'Belum':'Tidak Tersedia'} · ${isUp?'File: '+fn:'-'}</div>
+          </div>
+          <span class="badge ${badgeCls}">${badgeTxt}</span>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+/* ─────────────────────────────────────────────────────────
+   ARSIP
+───────────────────────────────────────────────────────── */
+function renderArsip(){
+  let tahun = document.querySelector("#arsip-year-filter .year-chip.active")?.innerText||"2025";
+  let q = (document.getElementById("search-doc-arsip")?.value||"").toLowerCase();
+  let opdFilter = document.getElementById("arsip-opd-filter")?.value||"semua";
+  let filter = arr => arr.filter(d=>{
+    let matchTahun = d.tahun===tahun;
+    let matchQ = d.nama.toLowerCase().includes(q);
+    let matchOpd = opdFilter==="semua" || d.opdId===opdFilter;
+    return matchTahun && matchQ && matchOpd;
+  });
+  let peren   = filter(dokumenPerencanaan);
+  let pengang = filter(dokumenPenganggaran);
+  let pend    = filter(dokumenPendukung);
+
+  let getOpdLabel = (opdId) => {
+    let o = opdList.find(x=>x.id===opdId);
+    return o ? `<span class="opd-badge"><i class="ti ti-building-community"></i>${o.singkatan||o.nama}</span>` : '';
+  };
+
+  let renderGroup = list => list.length ? list.map(doc=>`
+    <div class="doc-card">
+      <div class="doc-info">
+        <div class="doc-name">${doc.nama}
+          ${doc.sumber==="ceklist" ? `<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--green-soft);color:var(--green);margin-left:8px;vertical-align:middle;"><i class="ti ti-clipboard-check" style="font-size:10px;"></i> Dari Ceklist</span>` : ""}
+          ${doc.kat==="general" ? `<span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--blue-soft);color:var(--blue);margin-left:4px;vertical-align:middle;"><i class="ti ti-world" style="font-size:10px;"></i> General</span>` : ""}
+        </div>
+        <div class="doc-meta" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:5px;">
+          ${doc.opdNama&&doc.opdNama!=="(General)" ? getOpdLabel(doc.opdId) : doc.opdNama==="(General)" ? `<span class="opd-badge" style="background:var(--blue-soft);color:var(--blue);"><i class="ti ti-world"></i> Seluruh OPD</span>` : ""}
+          <span>${doc.tahun} · Upload: ${fmtDate(doc.tglUpload)}</span>
+          ${doc.fileSize ? `<span class="file-size-tag">${fmtFileSize(doc.fileSize)}</span>` : ""}
+        </div>
+      </div>
+      <div class="doc-actions">
+        <button class="btn btn-outline btn-xs" onclick="viewArsipDoc('${doc.id}')"><i class="ti ti-eye"></i></button>
+        <button class="btn btn-outline btn-xs" onclick="downloadArsipDoc('${doc.id}')"><i class="ti ti-download"></i></button>
+        ${doc.sumber==="ceklist"
+          ? `<button class="btn btn-danger btn-xs" title="Hapus dari arsip (tidak menghapus dari ceklist)" onclick="deleteArsipDoc('${doc.id}',true)"><i class="ti ti-trash"></i></button>`
+          : `<button class="btn btn-danger btn-xs" onclick="deleteArsipDoc('${doc.id}')"><i class="ti ti-trash"></i></button>`}
+      </div>
+    </div>`).join('') : `<div class="empty-state"><i class="ti ti-folder-off"></i><p>Tidak ada dokumen${opdFilter!=='semua'?' untuk OPD ini':''} pada tahun ${tahun}</p></div>`;
+
+  document.getElementById("perencanaan-list").innerHTML = renderGroup(peren);
+  document.getElementById("penganggaran-list").innerHTML = renderGroup(pengang);
+  document.getElementById("pendukung-list").innerHTML = renderGroup(pend);
+  document.getElementById("search-result-info").textContent = `📁 ${peren.length+pengang.length+pend.length} dokumen ditemukan pada tahun ${tahun}`;
+}
+
+function viewArsipDoc(id){ let d=[...dokumenPerencanaan,...dokumenPenganggaran,...dokumenPendukung].find(d=>d.id===id); openPreviewModal(d?.fileData||null, d?.fileName||d?.nama||"File", 0); }
+function downloadArsipDoc(id){ let d=[...dokumenPerencanaan,...dokumenPenganggaran,...dokumenPendukung].find(d=>d.id===id); if(d?.fileData){ let a=document.createElement('a');a.href=d.fileData;a.download=d.fileName;a.click();showToast("Download dimulai"); } }
+function deleteArsipDoc(id, fromCeklist=false){
+  let msg = fromCeklist
+    ? "Hapus dari arsip? File di ceklist tidak akan terhapus."
+    : "Hapus dokumen ini?";
+  if(confirm(msg)){
+    [dokumenPerencanaan,dokumenPenganggaran,dokumenPendukung].forEach(arr=>{ let i=arr.findIndex(d=>d.id===id); if(i!==-1) arr.splice(i,1); });
+    saveToLocal(); renderArsip(); showToast("Dokumen dihapus dari arsip");
+  }
+}
+function uploadDocument(){
+  let file = document.getElementById("upload-file-input").files[0];
+  let type = document.getElementById("doc-type-select").value;
+  let tahun= document.getElementById("doc-year-select").value;
+  let opdId= document.getElementById("doc-opd-select").value;
+  if(!file){ showToast("Pilih file terlebih dahulu","error"); return; }
+  if(!opdId){ showToast("Pilih OPD terlebih dahulu","error"); return; }
+  let opd = opdList.find(o=>o.id===opdId);
+  let reader = new FileReader();
+  reader.onload = e => {
+    let doc = { id:"doc_"+Date.now(), nama:file.name, tahun, opdId, opdNama:opd?.nama||"", fileName:file.name, fileData:e.target.result, tglUpload:new Date().toISOString().slice(0,10) };
+    if(type==="perencanaan") dokumenPerencanaan.push(doc);
+    else if(type==="penganggaran") dokumenPenganggaran.push(doc);
+    else dokumenPendukung.push(doc);
+    saveToLocal(); renderArsip(); renderDashboardStats();
+    showToast(`Upload ${file.name} berhasil (${opd?.singkatan||opd?.nama}) · ${tahun}`);
+    document.getElementById("upload-file-input").value="";
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ─────────────────────────────────────────────────────────
+   REGULASI
+───────────────────────────────────────────────────────── */
+function renderRegulasi(){
+  let renderList = (containerId) => {
+    let c = document.getElementById(containerId); if(!c) return;
+    if(!regulasiList.length){ c.innerHTML=`<div class="empty-state"><i class="ti ti-file-off"></i><p>Belum ada regulasi</p></div>`; return; }
+    c.innerHTML = regulasiList.map((r,i)=>`
+      <div class="regulasi-card">
+        <div class="reg-icon"><i class="ti ti-certificate"></i></div>
+        <div class="doc-info">
+          <div class="doc-name">${r.nama}</div>
+          <div class="doc-meta">Ditambahkan: ${fmtDate(r.tglUpload)} ${r.fileName?`· ${r.fileName}`:''}</div>
+        </div>
+        <div class="doc-actions">
+          <button class="btn btn-outline btn-xs" onclick="viewRegulasi(${i})"><i class="ti ti-eye"></i></button>
+          <button class="btn btn-outline btn-xs" onclick="downloadRegulasi(${i})"><i class="ti ti-download"></i></button>
+          <button class="btn btn-danger btn-xs" onclick="deleteRegulasi(${i})"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>`).join('');
+  };
+  renderList("regulasi-list-arsip");
+  renderList("regulasi-main-list");
+}
+function viewRegulasi(i){ let r=regulasiList[i]; if(r.fileData) window.open(r.fileData,'_blank'); else showToast("File belum ada","error"); }
+function downloadRegulasi(i){ let r=regulasiList[i]; if(r.fileData){ let a=document.createElement('a');a.href=r.fileData;a.download=r.fileName;a.click(); } }
+function deleteRegulasi(i){ if(confirm("Hapus regulasi ini?")){ regulasiList.splice(i,1); saveToLocal(); renderRegulasi(); showToast("Regulasi dihapus"); } }
+
+function addRegulasiWithFile(namaInputId, fileInputId){
+  let nama = document.getElementById(namaInputId).value.trim();
+  let file = document.getElementById(fileInputId).files[0];
+  if(!nama){ showToast("Nama regulasi wajib diisi","error"); return; }
+  let doAdd = (fileData) => {
+    regulasiList.push({ id:"reg_"+Date.now(), nama, fileName:file?.name||"", fileData, tglUpload:new Date().toISOString().slice(0,10) });
+    saveToLocal(); renderRegulasi();
+    document.getElementById(namaInputId).value="";
+    document.getElementById(fileInputId).value="";
+    showToast("Regulasi ditambahkan");
+  };
+  if(file){ let r=new FileReader(); r.onload=e=>doAdd(e.target.result); r.readAsDataURL(file); }
+  else doAdd(null);
+}
+
+/* ─────────────────────────────────────────────────────────
+   OPD MANAGEMENT
+───────────────────────────────────────────────────────── */
+function populateOpdDropdowns(){
+  // Upload form dropdown
+  let sel = document.getElementById("doc-opd-select");
+  if(sel){
+    let cur = sel.value;
+    sel.innerHTML = `<option value="">— Pilih OPD —</option>` +
+      opdList.map(o=>`<option value="${o.id}" ${cur===o.id?'selected':''}>${o.nama}${o.singkatan?' ('+o.singkatan+')':''}</option>`).join('');
+  }
+  // Arsip filter dropdown
+  let flt = document.getElementById("arsip-opd-filter");
+  if(flt){
+    let cur = flt.value||"semua";
+    flt.innerHTML = `<option value="semua">— Semua OPD —</option>` +
+      opdList.map(o=>`<option value="${o.id}" ${cur===o.id?'selected':''}>${o.nama}${o.singkatan?' ('+o.singkatan+')':''}</option>`).join('');
+  }
+  // Manage-doc-per-opd dropdown
+  populateManageDocOPDDropdown();
+  // Ceklist per-opd dropdown
+  populateCeklistOPDDropdown();
+}
+
+function renderOPD(){
+  let c = document.getElementById("opd-list-container"); if(!c) return;
+  let lbl = document.getElementById("opd-count-label");
+  if(lbl) lbl.textContent = `${opdList.length} OPD terdaftar`;
+
+  if(!opdList.length){
+    c.innerHTML = `<div class="empty-state"><i class="ti ti-building-off"></i><p>Belum ada OPD. Tambahkan OPD terlebih dahulu.</p></div>`;
+    return;
+  }
+  c.innerHTML = opdList.map((opd,i)=>{
+    let docCount = [...dokumenPerencanaan,...dokumenPenganggaran,...dokumenPendukung].filter(d=>d.opdId===opd.id).length;
+    let wajibCount = Object.values(getKategoriForOPD(opd.id)).flat().length;
+    let isCustom = !!opdDocConfig[opd.id];
+    let pct = getOPDCompletionPct(opd.id);
+    return `
+    <div class="opd-card">
+      <div class="opd-card-icon"><i class="ti ti-building-community"></i></div>
+      <div class="opd-card-info">
+        <div class="opd-card-name">${opd.nama}</div>
+        <div class="opd-card-meta">
+          ${opd.singkatan?`<span class="opd-badge" style="margin-right:6px;">${opd.singkatan}</span>`:''}
+          <span style="color:var(--text-3); font-size:11px;">${docCount} arsip · ${wajibCount} dok. wajib${isCustom?' <span style="color:var(--green);font-weight:700;">(Khusus)</span>':''} · Kelengkapan: <strong style="color:${pct===100?'var(--green)':pct>0?'var(--gold)':'var(--text-3)'}">${pct}%</strong></span>
+        </div>
+      </div>
+      <div class="doc-actions">
+        <button class="btn btn-outline btn-xs" onclick="editOPD(${i})"><i class="ti ti-pencil"></i></button>
+        <button class="btn btn-danger btn-xs" onclick="deleteOPD(${i})"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addOPD(){
+  let nama = document.getElementById("new-opd-nama").value.trim();
+  let sing = document.getElementById("new-opd-singkatan").value.trim().toUpperCase();
+  if(!nama){ showToast("Nama OPD wajib diisi","error"); return; }
+  if(opdList.find(o=>o.nama.toLowerCase()===nama.toLowerCase())){
+    showToast("OPD dengan nama ini sudah ada","error"); return;
+  }
+  opdList.push({ id:"opd_"+Date.now(), nama, singkatan:sing });
+  saveToLocal(); renderOPD(); populateOpdDropdowns();
+  document.getElementById("new-opd-nama").value="";
+  document.getElementById("new-opd-singkatan").value="";
+  showToast(`OPD "${nama}" berhasil ditambahkan`);
+}
+
+function editOPD(i){
+  let opd = opdList[i];
+  let nama = prompt("Edit nama OPD:", opd.nama);
+  if(nama===null) return;
+  nama = nama.trim();
+  if(!nama){ showToast("Nama tidak boleh kosong","error"); return; }
+  let sing = prompt("Edit singkatan OPD:", opd.singkatan||"");
+  if(sing===null) return;
+  opdList[i].nama = nama;
+  opdList[i].singkatan = sing.trim().toUpperCase();
+  // Update nama di semua dokumen yang sudah ada
+  [...dokumenPerencanaan,...dokumenPenganggaran,...dokumenPendukung].forEach(d=>{
+    if(d.opdId===opd.id) d.opdNama=nama;
+  });
+  saveToLocal(); renderOPD(); populateOpdDropdowns(); renderArsip();
+  showToast(`OPD diperbarui`);
+}
+
+function deleteOPD(i){
+  let opd = opdList[i];
+  let docCount = [...dokumenPerencanaan,...dokumenPenganggaran,...dokumenPendukung].filter(d=>d.opdId===opd.id).length;
+  let warn = docCount>0 ? `\n⚠ OPD ini memiliki ${docCount} dokumen yang terhubung. Dokumen tidak akan terhapus namun tidak bertag OPD.` : '';
+  if(!confirm(`Hapus OPD "${opd.nama}"?${warn}`)) return;
+  opdList.splice(i,1);
+  saveToLocal(); renderOPD(); populateOpdDropdowns(); renderArsip();
+  showToast(`OPD dihapus`);
+}
+
+/* ─────────────────────────────────────────────────────────
+   ALUR REVIU
+───────────────────────────────────────────────────────── */
+function renderAlurUI(){
+  let inf = document.getElementById("infografis-area");
+  inf.innerHTML = infografisBase64
+    ? `<div class="infografis-img">
+        <img src="${infografisBase64}" alt="Infografis Alur Reviu">
+        <div class="img-overlay"><button class="btn btn-danger btn-sm" onclick="removeInfografis()"><i class="ti ti-trash"></i> Hapus</button></div>
+      </div>`
+    : `<div class="infografis-empty"><i class="ti ti-photo"></i><strong>Belum ada infografis</strong><p>Upload gambar alur reviu untuk ditampilkan di sini</p></div>`;
+
+  let tDiv = document.getElementById("timeline-tahapan");
+  tDiv.innerHTML = tahapanReviu.map((t,i)=>`
+    <div class="flow-step">
+      <div class="flow-step-num">${i+1}</div>
+      <div class="flow-step-name">${t.nama}</div>
+      <div class="flow-dates">
+        <span class="flow-date-label">Mulai</span>
+        <input type="date" class="flow-date-input" id="tgl_mulai_${i}" value="${t.tanggalMulai}">
+        <span class="flow-date-label">Selesai</span>
+        <input type="date" class="flow-date-input" id="tgl_selesai_${i}" value="${t.tanggalSelesai}">
+      </div>
+    </div>`).join('');
+}
+function saveTanggalTahapan(){
+  tahapanReviu.forEach((t,i)=>{
+    let m=document.getElementById(`tgl_mulai_${i}`); let s=document.getElementById(`tgl_selesai_${i}`);
+    if(m) t.tanggalMulai=m.value; if(s) t.tanggalSelesai=s.value;
+  });
+  saveToLocal(); showToast("Jadwal tahapan disimpan");
+}
+function uploadInfografis(){
+  let file=document.getElementById("upload-infografis").files[0]; if(!file) return;
+  let r=new FileReader(); r.onload=e=>{ infografisBase64=e.target.result; saveToLocal(); renderAlurUI(); showToast("Infografis berhasil diunggah"); }; r.readAsDataURL(file);
+}
+function removeInfografis(){ infografisBase64=""; saveToLocal(); renderAlurUI(); showToast("Infografis dihapus"); }
+
+/* ─────────────────────────────────────────────────────────
+   EXPORT SUMMARY
+───────────────────────────────────────────────────────── */
+function exportSummary(){
+  let cs = checklistStatus[selectedYear]||{};
+  let allItems = Object.values(cs).flat();
+  let pct = getCompletionPct();
+  let lengkap = allItems.filter(i=>i.status==="lengkap").length;
+  let lines = [
+    `RINGKASAN CEKLIST DOKUMEN WAJIB PRA-REVIU — TAHUN ${selectedYear}`,
+    `Tanggal Export: ${new Date().toLocaleDateString('id-ID',{dateStyle:'long'})}`,
+    `Kelengkapan: ${lengkap}/${allItems.length} (${pct}%)`,
+    `Status: ${pct===100?"SIAP DIREVIU":"BELUM SIAP DIREVIU"}`,
+    ``
+  ];
+  for(let [katKey, katCfg] of Object.entries(DOK_KATEGORI_DEFAULT)){
+    let items = cs[katKey]||[];
+    lines.push(`\n── ${katCfg.label} ──`);
+    items.forEach(i=>lines.push(`[${i.status==='lengkap'?'✓':i.status==='belum'?'○':'✗'}] ${i.nama}`));
+  }
+  let blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`ceklist_dokumen_wajib_${selectedYear}.txt`; a.click();
+  showToast("Ringkasan diekspor");
+}
+
+/* ─────────────────────────────────────────────────────────
+   YEAR FILTER BUILDER
+───────────────────────────────────────────────────────── */
+function buildYearFilter(containerId, onSelect, initYear){
+  let c = document.getElementById(containerId); if(!c) return;
+  c.innerHTML = availableYears.map(y=>`<div class="year-chip ${y===(initYear||selectedYear)?'active':''}" data-year="${y}">${y}</div>`).join('');
+  c.querySelectorAll(".year-chip").forEach(chip=>{
+    chip.addEventListener("click",()=>{
+      c.querySelectorAll(".year-chip").forEach(x=>x.classList.remove("active"));
+      chip.classList.add("active");
+      onSelect(chip.dataset.year);
+    });
+  });
+}
+
+/* ─────────────────────────────────────────────────────────
+   INIT
+───────────────────────────────────────────────────────── */
+function initApp(){
+  // Year filters
+  buildYearFilter("dash-year-filter", yr=>{ selectedYear=yr; syncYearChips(yr); renderDashboardStats(); renderChecklist(); if(ceklistMode==="opd") renderCeklistOPD(); });
+  buildYearFilter("ceklist-year-filter", yr=>{ selectedYear=yr; syncYearChips(yr); renderDashboardStats(); renderChecklist(); if(ceklistMode==="opd") renderCeklistOPD(); });
+  buildYearFilter("arsip-year-filter", ()=>renderArsip(), "2025");
+
+  // Arsip tab search + OPD filter
+  document.getElementById("search-doc-arsip").addEventListener("input", ()=>renderArsip());
+  document.getElementById("arsip-opd-filter").addEventListener("change", ()=>renderArsip());
+
+  // Close preview modal on backdrop click
+  document.getElementById("preview-modal").addEventListener("click", function(e){ if(e.target===this) closePreviewModal(); });
+
+  // Tab buttons
+  document.querySelectorAll(".tab-btn[data-tab]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      let tab = btn.dataset.tab;
+      let bar = btn.closest(".tab-bar");
+      bar.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      let parent = bar.nextElementSibling;
+      while(parent){
+        if(parent.classList.contains("tab-content")) parent.classList.remove("active");
+        parent = parent.nextElementSibling;
+      }
+      let cont = document.getElementById("tab-"+tab);
+      if(cont) cont.classList.add("active");
+      if(tab==="regulasi-arsip") renderRegulasi();
+    });
+  });
+
+  // Buttons
+  document.getElementById("upload-doc-btn").onclick = uploadDocument;
+  document.getElementById("set-infografis-btn").onclick = uploadInfografis;
+  document.getElementById("update-tahap-tanggal").onclick = saveTanggalTahapan;
+  document.getElementById("add-regulasi-btn").onclick = ()=>addRegulasiWithFile("new-regulasi-nama","upload-regulasi-file");
+  document.getElementById("add-regulasi-btn-2").onclick = ()=>addRegulasiWithFile("new-regulasi-nama-2","upload-regulasi-file-2");
+  document.getElementById("add-opd-btn").onclick = addOPD;
+
+  // Enter key for OPD form
+  document.getElementById("new-opd-singkatan").addEventListener("keydown", e=>{ if(e.key==="Enter") addOPD(); });
+  document.getElementById("new-opd-nama").addEventListener("keydown", e=>{ if(e.key==="Enter") document.getElementById("new-opd-singkatan").focus(); });
+
+  // Navigation
+  const viewTitles = {
+    dashboard: "Dashboard",
+    arsip: "Arsip Dokumen",
+    ceklist: "Ceklist Kelengkapan",
+    alur: "Alur & Jadwal Reviu",
+    regulasi: "Regulasi & SOP",
+    opd: "Kelola OPD"
+  };
+  document.querySelectorAll(".nav-item[data-view]").forEach(nav=>{
+    nav.addEventListener("click",()=>{
+      let view = nav.dataset.view;
+      document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+      document.getElementById("view-"+view).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+      nav.classList.add("active");
+      closeSidebar();
+      if(view==="opd"){
+        document.getElementById("topbar-title").innerHTML = `Kelola OPD <span>${opdList.length} OPD terdaftar</span>`;
+      } else {
+        document.getElementById("topbar-title").innerHTML = `${viewTitles[view]||view} <span>Tahun Anggaran <span id="topbar-year">${selectedYear}</span></span>`;
+      }
+      if(view==="arsip")     { populateOpdDropdowns(); renderArsip(); }
+      if(view==="ceklist")   { populateOpdDropdowns(); renderChecklist(); if(ceklistMode==="opd") renderCeklistOPD(); }
+      if(view==="alur")      renderAlurUI();
+      if(view==="dashboard") renderDashboardStats();
+      if(view==="regulasi")  renderRegulasi();
+      if(view==="opd")       { renderOPD(); populateOpdDropdowns(); }
+    });
+  });
+
+  // Populate OPD dropdowns on init
+  populateOpdDropdowns();
+
+  // Initial renders
+  renderDashboardStats();
+  renderArsip();
+  renderChecklist();
+  renderAlurUI();
+  renderRegulasi();
+  renderOPD();
+}
+
+function syncYearChips(yr){
+  ["dash-year-filter","ceklist-year-filter"].forEach(id=>{
+    let c=document.getElementById(id); if(!c) return;
+    c.querySelectorAll(".year-chip").forEach(chip=>chip.classList.toggle("active", chip.dataset.year===yr));
+  });
+  let el = document.getElementById("topbar-year"); if(el) el.textContent=yr;
+}
+
+// Expose globals
+Object.assign(window,{
+  handleLogin, handleLogout, setStatusManual,
+  uploadDokumenWajib, deleteDokumenWajib, viewDokumenWajib, downloadDokumenWajib,
+  viewArsipDoc, downloadArsipDoc, deleteArsipDoc,
+  viewRegulasi, downloadRegulasi, deleteRegulasi,
+  removeInfografis, exportSummary, openSidebar, closeSidebar,
+  addOPD, editOPD, deleteOPD,
+  // New features
+  setCeklistMode, renderCeklistOPD, populateCeklistOPDDropdown,
+  setOPDStatus, uploadOPDDoc, viewOPDDoc, downloadOPDDoc, deleteOPDDoc,
+  renderManageDocsForOPD, addCustomDocForOPD, removeCustomDoc, saveOPDDocs, resetOPDDocsToDefault,
+  openPreviewModal, closePreviewModal
+});
+
+/**
+ * ============================================================
+ *  MABAR KUA PPAS — Snippet Integrasi HTML ↔ GAS
+ *  Tambahkan kode ini ke bagian <script> di Icha_Final_v3.html
+ * ============================================================
+ *
+ *  CARA PAKAI:
+ *  1. Paste seluruh isi file ini ke dalam <script> di HTML Anda
+ *     (sebelum tag </script> penutup)
+ *  2. Ganti nilai GAS_URL dengan URL deploy Web App Anda
+ *  3. Semua fungsi asli (upload, delete, log, dll.) akan
+ *     otomatis terhubung ke backend GAS
+ * ============================================================
+ */
+
+// ── KONFIGURASI URL WEB APP GAS ──────────────────────────────
+// Ganti setelah deploy: Deploy > New Deployment > Web App
+const GAS_URL = "https://script.google.com/macros/s/AKfycbyhroankhp_GDfg9dqDiTcUpEVyjYTcYEr2iO2KGofdZEwy_g7FHi52AX076cE4fp6S_w/exec";
+
+// Flag mode: "gas" = online GAS, "local" = localStorage saja
+const USE_GAS = true; // Set false untuk testing offline
+
+
+/* ────────────────────────────────────────────────────────────
+   WRAPPER: Panggil fungsi GAS dari HTML
+   ────────────────────────────────────────────────────────────
+   google.script.run hanya tersedia saat HTML di-serve oleh GAS.
+   Jika diakses langsung (file:// atau server lain), gunakan fetch.
+*/
+function callGAS(funcName, params, onSuccess, onFailure) {
+  if (!USE_GAS) {
+    if (onSuccess) onSuccess({ success: false, message: "Mode offline" });
+    return;
+  }
+
+  // Mode: HTML di-serve oleh GAS (doGet)
+  if (typeof google !== "undefined" && google.script) {
+    google.script.run
+      .withSuccessHandler(onSuccess || function(){})
+      .withFailureHandler(onFailure || function(e){ console.error("GAS Error:", e); })
+      [funcName](params);
+  } else {
+    // Mode: fetch langsung ke Web App (jika HTML standalone)
+    fetch(GAS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fn: funcName, params })
+    })
+    .then(r => r.json())
+    .then(onSuccess || function(){})
+    .catch(onFailure || function(e){ console.error("Fetch Error:", e); });
+  }
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   INTEGRASI: handleLogin — tambahkan verifikasi GAS
+   ────────────────────────────────────────────────────────────
+   Ganti fungsi handleLogin yang sudah ada dengan ini:
+*/
+function handleLogin() {
+  let u = document.getElementById("login-username").value.trim();
+  let p = document.getElementById("login-password").value;
+
+  // Login lokal tetap berfungsi (fallback)
+  if (u === "admin" && p === "admin123") {
+    _doLogin();
+    // Log ke GAS (async, tidak blocking)
+    callGAS("logActivity", { aksi:"LOGIN", user:u, keterangan:"Login berhasil via HTML", tahun:"", opdNama:"", dokumen:"" });
+    return;
+  }
+
+  // Verifikasi via GAS
+  callGAS("verifyLogin", { username: u, password: p },
+    function(result) {
+      if (result && result.success) {
+        _doLogin();
+      } else {
+        showToast((result && result.message) || "Login gagal", "error");
+        document.getElementById("login-password").value = "";
+        document.getElementById("login-password").focus();
+      }
+    },
+    function() {
+      // Jika GAS tidak tersedia, fallback ke login lokal
+      showToast("Server tidak tersedia. Mode offline aktif.", "error");
+    }
+  );
+}
+
+function _doLogin() {
+  document.getElementById("login-overlay").style.display = "none";
+  document.getElementById("app-container").style.display = "block";
+  loadFromLocal();
+  initApp();
+  // Ambil data terbaru dari GAS
+  syncFromGAS_();
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   INTEGRASI: uploadDokumenWajib — tambahkan upload ke Drive
+   ────────────────────────────────────────────────────────────
+   Tambahkan pemanggilan GAS di dalam fungsi uploadDokumenWajib,
+   tepatnya di dalam reader.onload SETELAH saveToLocal():
+*/
+function uploadDokumenWajib_GAS(kat, namaDokumen) {
+  let inp = document.createElement("input");
+  inp.type = "file";
+  inp.onchange = function(e) {
+    let file = e.target.files[0];
+    if (!file) return;
+    let reader = new FileReader();
+    reader.onload = function(ev) {
+      let today    = new Date().toISOString().slice(0, 10);
+      let arsipId  = selectedYear + "_" + kat + "_" + namaDokumen.replace(/\s/g, "_");
+
+      // Simpan lokal (sama seperti fungsi asli)
+      dokumenFiles[selectedYear][kat][namaDokumen] = {
+        tersedia: true, fileName: file.name, fileData: ev.target.result,
+        fileSize: file.size, tglUpload: today, arsipId
+      };
+      let item = checklistStatus[selectedYear][kat].find(d => d.nama === namaDokumen);
+      if (item) { item.status = "lengkap"; item.arsipId = arsipId; }
+      arsipkanDariCeklist({
+        id: arsipId, nama: namaDokumen, fileName: file.name,
+        fileData: ev.target.result, fileSize: file.size,
+        tglUpload: today, kat, opdId: "", opdNama: "(General)"
+      });
+      saveToLocal();
+      renderChecklist();
+      renderDashboardStats();
+      showToast(namaDokumen + " berhasil diupload & terarsip · " + fmtFileSize(file.size));
+
+      // ── UPLOAD KE GOOGLE DRIVE ──
+      showToast("Mengarsip ke Drive…");
+      callGAS("uploadFile", {
+        fileBase64  : ev.target.result,
+        fileName    : file.name,
+        mimeType    : file.type || "application/octet-stream",
+        tahun       : selectedYear,
+        opdNama     : "General",
+        kategori    : kat,
+        dokumenNama : namaDokumen,
+        uploadedBy  : "admin"
+      }, function(result) {
+        if (result && result.success) {
+          // Simpan fileId Drive ke state lokal untuk referensi
+          dokumenFiles[selectedYear][kat][namaDokumen].driveFileId  = result.fileId;
+          dokumenFiles[selectedYear][kat][namaDokumen].driveFileUrl = result.fileUrl;
+          saveToLocal();
+          showToast("✅ Terarsip di Drive: " + file.name);
+        } else {
+          showToast("⚠ Upload Drive gagal: " + (result && result.message), "error");
+        }
+      });
+
+      // ── LOG CEKLIST KE SHEET ──
+      callGAS("saveChecklist", {
+        tahun       : selectedYear,
+        opdId       : "",
+        opdNama     : "General",
+        kategori    : kat,
+        dokumenNama : namaDokumen,
+        status      : "lengkap",
+        fileName    : file.name,
+        updatedBy   : "admin"
+      });
+    };
+    reader.readAsDataURL(file);
+  };
+  inp.click();
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   INTEGRASI: setStatusManual — sync perubahan status ke Sheet
+*/
+function setStatusManual_GAS(kat, nama, status) {
+  // Panggil fungsi asli
+  let cs = checklistStatus[selectedYear]?.[kat];
+  if (!cs) return;
+  let idx = cs.findIndex(d => d.nama === nama);
+  if (idx !== -1) {
+    cs[idx].status = status;
+    if (status !== "lengkap" && dokumenFiles[selectedYear]?.[kat]?.[nama]?.tersedia)
+      dokumenFiles[selectedYear][kat][nama] = { tersedia:false, fileName:"", fileData:null, fileSize:0, tglUpload:"" };
+    saveToLocal();
+    renderChecklist();
+    renderDashboardStats();
+  }
+
+  // Sync ke GAS Sheet (async)
+  callGAS("saveChecklist", {
+    tahun       : selectedYear,
+    opdId       : "",
+    opdNama     : "General",
+    kategori    : kat,
+    dokumenNama : nama,
+    status      : status,
+    fileName    : dokumenFiles[selectedYear]?.[kat]?.[nama]?.fileName || "",
+    updatedBy   : "admin"
+  });
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   INTEGRASI: uploadDocument (Arsip manual) — upload ke Drive
+*/
+function uploadDocument_GAS() {
+  let file  = document.getElementById("upload-file-input").files[0];
+  let type  = document.getElementById("doc-type-select").value;
+  let tahun = document.getElementById("doc-year-select").value;
+  let opdId = document.getElementById("doc-opd-select").value;
+  if (!file)  { showToast("Pilih file terlebih dahulu", "error"); return; }
+  if (!opdId) { showToast("Pilih OPD terlebih dahulu",  "error"); return; }
+
+  let opd = opdList.find(o => o.id === opdId);
+  let reader = new FileReader();
+  reader.onload = function(e) {
+    let doc = {
+      id: "doc_" + Date.now(), nama: file.name, tahun, opdId,
+      opdNama: opd?.nama || "", fileName: file.name,
+      fileData: e.target.result,
+      tglUpload: new Date().toISOString().slice(0, 10)
+    };
+    if (type === "perencanaan")       dokumenPerencanaan.push(doc);
+    else if (type === "penganggaran") dokumenPenganggaran.push(doc);
+    else                              dokumenPendukung.push(doc);
+
+    saveToLocal();
+    renderArsip();
+    renderDashboardStats();
+    showToast("Upload " + file.name + " berhasil (" + (opd?.singkatan || opd?.nama) + ") · " + tahun);
+    document.getElementById("upload-file-input").value = "";
+
+    // ── UPLOAD KE DRIVE ──
+    callGAS("uploadFile", {
+      fileBase64  : e.target.result,
+      fileName    : file.name,
+      mimeType    : file.type || "application/octet-stream",
+      tahun       : tahun,
+      opdNama     : opd?.nama || opdId,
+      kategori    : type,
+      dokumenNama : file.name,
+      uploadedBy  : "admin"
+    }, function(result) {
+      if (result && result.success) {
+        doc.driveFileId  = result.fileId;
+        doc.driveFileUrl = result.fileUrl;
+        saveToLocal();
+        showToast("✅ Arsip Drive berhasil: " + file.name);
+      } else {
+        showToast("⚠ Arsip Drive gagal: " + (result && result.message), "error");
+      }
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   INTEGRASI: addOPD / editOPD / deleteOPD — sync ke Sheet
+*/
+function addOPD_GAS() {
+  // Panggil fungsi addOPD asli
+  addOPD();
+  // Sinkronisasi OPD list ke Sheet
+  _syncOPDToGAS();
+}
+
+function deleteOPD_GAS(idx) {
+  deleteOPD(idx);
+  _syncOPDToGAS();
+}
+
+function _syncOPDToGAS() {
+  callGAS("saveOPDList", { opdList, updatedBy: "admin" },
+    function(r) { if (r && r.success) showToast("OPD tersinkronisasi ke Sheet (" + r.count + " OPD)"); }
+  );
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   INTEGRASI: handleLogout — sinkronisasi data sebelum keluar
+*/
+function handleLogout_GAS() {
+  if (!confirm("Keluar dari aplikasi? Data akan disinkronisasi terlebih dahulu.")) return;
+
+  showToast("Menyinkronisasi data ke Cloud…");
+
+  // Kumpulkan semua arsip
+  let allArsip = [...dokumenPerencanaan, ...dokumenPenganggaran, ...dokumenPendukung];
+  callGAS("syncArsipFull", { arsipDocs: allArsip, updatedBy: "admin" }, function() {
+    // Update dashboard stats
+    let pct = getCompletionPct();
+    let cs  = checklistStatus[selectedYear] || {};
+    let all = Object.values(cs).flat();
+    callGAS("updateDashboard", {
+      stats: {
+        tahun           : selectedYear,
+        totalDokumen    : all.length,
+        dokumenLengkap  : all.filter(i => i.status === "lengkap").length,
+        pctKelengkapan  : pct,
+        totalOPD        : opdList.length,
+        totalArsip      : allArsip.length
+      },
+      updatedBy: "admin"
+    });
+    showToast("✅ Sinkronisasi selesai");
+    setTimeout(() => {
+      document.getElementById("app-container").style.display = "none";
+      document.getElementById("login-overlay").style.display = "flex";
+      document.getElementById("login-password").value = "";
+    }, 1000);
+  });
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   INTEGRASI: exportSummary — tambahkan ekspor dari Sheet GAS
+*/
+function exportSummaryFromGAS() {
+  showToast("Mengambil rekap dari Cloud…");
+  callGAS("exportRekapCSV", { tahun: selectedYear }, function(result) {
+    if (result && result.success && result.csv) {
+      let blob = new Blob([result.csv], { type: "text/csv;charset=utf-8;" });
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "rekap_ceklist_" + selectedYear + ".csv";
+      a.click();
+      showToast("✅ Rekap CSV berhasil diunduh");
+    } else {
+      showToast("Ekspor dari Cloud gagal, menggunakan data lokal…", "error");
+      exportSummary(); // fallback ke fungsi asli
+    }
+  });
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   INIT: Sinkronisasi data dari GAS saat login
+*/
+function syncFromGAS_() {
+  callGAS("getAppData", {}, function(result) {
+    if (!result || !result.success) return;
+
+    // Merge OPD dari GAS jika ada data terbaru
+    if (result.opdList && result.opdList.length > 0) {
+      // Hanya merge jika data GAS lebih lengkap
+      if (result.opdList.length >= opdList.length) {
+        opdList = result.opdList;
+        saveToLocal();
+        populateOpdDropdowns();
+        renderOPD();
+      }
+    }
+
+    showToast(
+      "Cloud: " + result.arsipCount + " arsip, " + result.logCount + " log aktivitas",
+      "success"
+    );
+  });
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   PANDUAN INTEGRASI — Daftar fungsi yang perlu diganti di HTML
+   ────────────────────────────────────────────────────────────
+
+   Tambahkan Object.assign() berikut di akhir script HTML,
+   menggantikan blok Object.assign(window, {...}) yang sudah ada:
+
+   Object.assign(window, {
+     handleLogin        : handleLogin,          // ← sudah di-override
+     handleLogout       : handleLogout_GAS,     // ← sync sebelum logout
+     setStatusManual    : setStatusManual_GAS,  // ← sync ke sheet
+     uploadDokumenWajib : uploadDokumenWajib_GAS, // ← upload ke Drive
+     uploadDocument     : uploadDocument_GAS,   // ← upload arsip ke Drive
+     addOPD             : addOPD_GAS,           // ← sync OPD ke sheet
+     deleteOPD          : deleteOPD_GAS,        // ← sync OPD ke sheet
+
+     // Fungsi lain tetap sama:
+     uploadDokumenWajib, deleteDokumenWajib, viewDokumenWajib, downloadDokumenWajib,
+     viewArsipDoc, downloadArsipDoc, deleteArsipDoc,
+     viewRegulasi, downloadRegulasi, deleteRegulasi,
+     removeInfografis,
+     exportSummary      : exportSummaryFromGAS, // ← export dari cloud
+     openSidebar, closeSidebar,
+     editOPD,
+     setCeklistMode, renderCeklistOPD, populateCeklistOPDDropdown,
+     setOPDStatus, uploadOPDDoc, viewOPDDoc, downloadOPDDoc, deleteOPDDoc,
+     renderManageDocsForOPD, addCustomDocForOPD, removeCustomDoc,
+     saveOPDDocs, resetOPDDocsToDefault,
+     openPreviewModal, closePreviewModal
+   });
+*/
+
+</script>
+</body>
+</html>
